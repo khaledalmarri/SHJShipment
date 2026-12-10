@@ -1,0 +1,8 @@
+﻿Today's date: Thursday 10 December 2026. The time is 08:00.
+Using only the demonstration data in the Project, and following the working rules in 00_startup_note.md:
+1. Process every request in shipment_requests.csv.
+2. Check every shipment in active_shipments.csv for delay.
+3. Draft the customer notices.
+Write the final output in four parts: (1) the delivery plan table, (2) shipments at risk of delay with cause and
+proposed action, (3) draft customer notices in Arabic and English, (4) what needs the dispatcher's decision.
+Dispatcher replies, in order: (1) "Approved. Apply the proposed reroutes and send the notices."

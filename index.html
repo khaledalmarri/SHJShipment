@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAER - Sharjah Smart Logistics System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0d; --p1:#111114; --p2:#17171b; --p3:#1f1f24; --ln:#25252b; --ln2:#383840; --tx:#ececef; --tx2:#c6c6ce; --mu:#8e8e99; --dim:#666671;
+  --ac:#6b9bff; --onac:#0b0b0d; --ok:#3fb27f; --wa:#d9a441; --or:#e0773a; --bad:#e5534b;
+  --track:#222228; --slot:#3c3c46; --slotlate:#2b2125; --halo:#0b0b0d; --trks:#0b0b0d;
+}
+:root[data-theme=light]{
+  --bg:#f4f4f5; --p1:#ffffff; --p2:#fafafa; --p3:#ededf0; --ln:#e4e4e8; --ln2:#cdcdd4; --tx:#17171a; --tx2:#35353c; --mu:#666671; --dim:#8e8e99;
+  --ac:#1f55d6; --onac:#ffffff; --ok:#1c8a5b; --wa:#a87708; --or:#c85a1c; --bad:#cc3a32;
+  --track:#e6e6ea; --slot:#c2c2cb; --slotlate:#efdcdc; --halo:#ffffff; --trks:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 "Geist","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:52px 1fr;overflow:hidden;-webkit-font-smoothing:antialiased}
+[lang=ar] body{font-family:"IBM Plex Sans Arabic","Geist","Segoe UI",Tahoma,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:active{transform:translateY(1px)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--ln2)}::-webkit-scrollbar-track{background:transparent}
+
+/* top bar */
+.top{display:flex;align-items:stretch;gap:18px;padding:0 16px;background:var(--p1);border-bottom:1px solid var(--ln);min-width:0}
+.top>*{align-self:center}
+.brand{display:flex;align-items:baseline;gap:8px;flex:0 1 auto;min-width:0;white-space:nowrap}
+.brand b,.brand .ar{flex:none}
+.brand small{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand b{font-size:16px;font-weight:700;letter-spacing:.06em}
+.brand .ar{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600;font-size:15px;color:var(--mu)}
+.brand small{color:var(--mu);font-size:12px;border-inline-start:1px solid var(--ln2);padding-inline-start:10px;margin-inline-start:2px}
+.tabs{display:flex;gap:2px;flex:none;align-self:stretch}
+.tabs button{border:0;border-bottom:2px solid transparent;border-top:2px solid transparent;background:none;color:var(--mu);padding:0 12px;font-weight:500;white-space:nowrap}
+.tabs button:hover{color:var(--tx)}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.tabs .cnt{background:var(--bad);color:#fff;border-radius:2px;font-size:10.5px;padding:0 5px;margin-inline-start:6px;font-weight:600}
+.sp{flex:1}
+.ctl{display:flex;align-items:center;gap:8px;flex:none}
+.ctl label{color:var(--mu);font-size:11.5px}
+.seg{display:flex;border:1px solid var(--ln2);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-inline-start:1px solid var(--ln2);background:none;color:var(--mu);padding:4px 9px;font-size:12px;display:flex;align-items:center}
+.seg button:first-child{border-inline-start:0}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--tx);color:var(--bg);font-weight:600}
+.clock{font-size:18px;font-weight:600;min-width:56px;text-align:center}
+.badge{font-size:11px;color:var(--mu);border:1px solid var(--ln2);border-radius:3px;padding:2px 7px;white-space:nowrap}
+.lang{border:1px solid var(--ln2);background:none;border-radius:4px;padding:4px 10px;font-weight:500;display:flex;align-items:center;height:28px}
+.lang:hover{background:var(--p3)}
+
+/* layout */
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 420px;min-height:0}
+aside{background:var(--p1);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.left{border-inline-end:1px solid var(--ln)} .right{border-inline-start:1px solid var(--ln)}
+.hd{padding:10px 14px;display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--ln);flex:none}
+.hd h2{margin:0;font-size:13px;font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--mu);font-size:11.5px}
+.live i{width:6px;height:6px;background:var(--ok);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.mut{color:var(--mu)} .sm{font-size:11.5px}
+
+/* agent list + log */
+.roster{padding:6px 0;border-bottom:1px solid var(--ln);flex:none}
+.ag{display:grid;grid-template-columns:6px 1fr auto;gap:10px;align-items:center;padding:4px 14px;font-size:12.5px;color:var(--mu)}
+.ag i{width:6px;height:6px;background:var(--ln2)}
+.ag .n{font-size:11.5px;color:var(--dim)}
+.ag.act{color:var(--tx);background:var(--p2)}
+.ag.act i{background:var(--ac)}
+.feed{flex:1;overflow:auto}
+.tr{padding:8px 14px 9px;border-bottom:1px solid var(--ln);animation:in .5s ease}
+@keyframes in{from{background:var(--p3)}}
+.trh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1px}
+.trh b{font-weight:600;font-size:12px} .trh span{color:var(--dim);font-size:11px}
+.tr .tx{color:var(--tx2);font-size:12.5px}
+.tr code{display:block;margin-top:4px;font:11px/1.4 "Geist","IBM Plex Sans Arabic",sans-serif;color:var(--mu);border-inline-start:1px solid var(--ln2);padding-inline-start:8px;direction:ltr;text-align:left;overflow-wrap:anywhere}
+[dir=rtl] .tr code{border-inline-start:0;padding-inline-start:0;border-left:1px solid var(--ln2);padding-left:8px}
+
+/* map */
+.mapwrap{position:relative;min-width:0;min-height:0}
+#map{position:absolute;inset:0;background:var(--bg)}
+.leaflet-container{direction:ltr;font:inherit;background:var(--bg)}
+.leaflet-control-attribution{background:var(--p1)!important;color:var(--dim)!important;font-size:9.5px;opacity:.85}
+.leaflet-control-attribution a{color:var(--mu)!important}
+.leaflet-bar{border:1px solid var(--ln2)!important;border-radius:4px!important;box-shadow:none!important}
+.leaflet-bar a{background:var(--p1)!important;color:var(--tx)!important;border-color:var(--ln)!important;border-radius:0!important}
+.hublbl{background:none;border:0;box-shadow:none;padding:0 4px;color:var(--tx);font:600 11.5px "Geist","IBM Plex Sans Arabic",sans-serif;text-shadow:0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo),0 0 5px var(--halo)}
+.hublbl::before{display:none}
+.trk-tip{background:var(--p1);border:1px solid var(--ln2);color:var(--tx);font-size:11.5px;border-radius:3px;box-shadow:none;padding:2px 6px}
+.trk-tip::before{display:none}
+.incm svg{display:block;width:26px;height:24px}
+.ov{position:absolute;z-index:500;background:var(--p1);border:1px solid var(--ln2);border-radius:4px}
+.kpis{top:12px;inset-inline-start:12px;display:flex;pointer-events:none}
+.kpi{padding:8px 16px 9px;border-inline-start:1px solid var(--ln)}
+.kpi:first-child{border-inline-start:0}
+.kpi small{display:block;color:var(--mu);font-size:11.5px}
+.kpi b{font-size:20px;font-weight:600;line-height:1.2} .kpi em{font-style:normal;color:var(--mu);font-size:12px;margin-inline-start:3px}
+.scen{bottom:14px;inset-inline-start:12px;padding:8px 10px 10px;max-width:340px}
+.scen h4{margin:0 0 7px;font-size:12px;font-weight:600}
+.scen div{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--ln2);background:none;border-radius:3px;padding:3px 9px;font-size:12px}
+.chip:hover{background:var(--p3)}
+.legend{bottom:26px;inset-inline-end:52px;padding:8px 11px;font-size:11.5px;color:var(--tx2);display:grid;grid-template-columns:auto auto;gap:3px 16px}
+.legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{display:inline-block;width:16px;height:3px}
+.legend i.dash{height:0;border-top:2px dashed var(--mu)}
+.legend i.tk{width:16px;height:11px;background:none!important}
+.selcard{top:84px;inset-inline-end:12px;width:296px;padding:12px 14px;display:none;max-height:calc(100% - 210px);overflow:auto}
+.selcard.on{display:block}
+.selcard h4{margin:0 0 2px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:baseline;padding-inline-end:20px}
+.selcard .x{position:absolute;top:8px;inset-inline-end:8px;color:var(--mu);border:0;background:none;font-size:16px;line-height:1;padding:2px 6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:10px 0;font-size:12.5px}.kv span{color:var(--mu)}
+.bar{height:3px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--tx)}
+.why{font-size:12px;color:var(--tx2);border-top:1px solid var(--ln);padding-top:8px;margin-top:10px}
+.why b{display:block;font-weight:600;margin-bottom:3px;color:var(--tx)}
+.why div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+
+/* trucks */
+.trk{cursor:pointer}
+.trk svg{width:100%;height:100%;display:block;overflow:visible;transition:transform .25s}
+.trk .b{fill:var(--tc,#3fb27f);stroke:var(--trks);stroke-width:1.2;paint-order:stroke}
+.trk .w{fill:var(--trks);opacity:.7}
+.trk .t{fill:#17171a;stroke:var(--trks);stroke-width:.9}
+.trk.flip svg{transform:scaleX(-1)}
+.trk.sel{z-index:900!important}
+.trk.sel svg{transform:scale(1.6)}.trk.sel.flip svg{transform:scale(-1.6,1.6)}
+.trk.own .b{stroke:var(--tx);stroke-width:1.8}
+.trk.idle{opacity:.55}
+
+/* right panel */
+.panel{flex:1;overflow:auto}
+.sec{padding:14px 16px 16px;border-bottom:1px solid var(--ln)}
+.sec>h3{margin:0 0 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sec>h3 .mut{font-weight:400}
+.mt{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.m{padding:8px 0 9px;border-top:1px solid var(--ln)}
+.m:nth-child(-n+2){border-top:0;padding-top:0}
+.m small{display:block;color:var(--mu);font-size:12px}
+.m b{font-size:19px;font-weight:600;line-height:1.25}.m em{font-style:normal;font-size:12px;color:var(--mu);margin-inline-start:3px}
+.rw{padding:10px 0;border-top:1px solid var(--ln)}
+.rw:first-of-type{border-top:0;padding-top:0}
+.rw:last-child{padding-bottom:0}
+.row{display:flex;align-items:center;gap:10px}.row .g{flex:1;min-width:0}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:400;color:var(--tx2);white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;background:var(--c);flex:none}
+.cor{display:grid;grid-template-columns:1fr 96px 40px;gap:10px;align-items:center;padding:4px 0;font-size:12.5px}
+.cor .bar i{background:var(--c)}
+.cor b{font-weight:500;font-size:12px;text-align:end}
+.ins{display:grid;grid-template-columns:7px 1fr;gap:10px}
+.ins>i{width:7px;height:7px;background:var(--c);margin-top:6px}
+.ins b{display:block;font-weight:600}.ins span{color:var(--tx2);font-size:12.5px}
+.btn{border:1px solid var(--ln2);background:none;border-radius:4px;padding:6px 12px;font-weight:500}
+.btn:hover{background:var(--p3)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--onac);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.steps{display:flex;gap:2px;margin-top:8px}
+.steps i{flex:1;height:3px;background:var(--track)}.steps i.d{background:var(--tx2)}.steps i.c{background:var(--ac);animation:blink .8s steps(2) infinite}
+.stl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:4px}
+.note{border-inline-start:2px solid var(--ln2);padding:1px 10px;font-size:12.5px;color:var(--tx2);margin:8px 0 10px}
+.empty{color:var(--mu);font-size:12.5px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.form select,.form input{width:100%;background:var(--p2);border:1px solid var(--ln2);border-radius:4px;padding:6px 8px}
+.form select:focus,.form input:focus{outline:0;border-color:var(--ac)}
+.form .full{grid-column:1/-1}
+.slots{display:flex;align-items:flex-end;gap:2px;height:112px;border-bottom:1px solid var(--ln2);direction:ltr}
+.slots i{flex:1;background:var(--slot);cursor:pointer;min-height:4px}
+.slots i:hover{background:var(--tx2)}
+.slots i.best{background:var(--ok)}
+.slots i.wait{background:repeating-linear-gradient(135deg,var(--slot) 0 3px,transparent 3px 5px)}
+.slots i.late{background:var(--slotlate)}.slots i.sel{outline:2px solid var(--tx);outline-offset:1px}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);padding-top:4px;direction:ltr}
+.opt{cursor:pointer;border:1px solid var(--ln);border-radius:4px;padding:10px 12px;margin-bottom:6px}
+.opt:hover{border-color:var(--ln2)}
+.opt.sel{border-color:var(--ac)}
+.opt b.t{font-size:17px;font-weight:600}
+.lv{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:7px 10px;border-inline-start:2px solid var(--ln);color:var(--mu);font-size:12.5px}
+.lv b{color:var(--tx2);font-weight:600}
+.lv.on{border-inline-start-color:var(--ac);color:var(--tx2);background:var(--p2)}.lv.on b{color:var(--tx)}
+.list{margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--tx2)}
+.list li{padding:3px 0 3px 14px;position:relative}
+[dir=rtl] .list li{padding:3px 14px 3px 0}
+.list li::before{content:"";position:absolute;inset-inline-start:0;top:10px;width:6px;height:1px;background:var(--mu)}
+.tools{font-size:11.5px;color:var(--mu);margin-top:4px;direction:ltr;text-align:start}
+svg text{font-family:"Geist","IBM Plex Sans Arabic",sans-serif}
+.offline{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);text-align:center;padding:30px;z-index:400}
+.pt{display:grid;grid-template-columns:1fr 40px 46px 40px 58px 46px;column-gap:8px;font-size:12.5px}
+.pt>*{padding:5px 0;border-top:1px solid var(--ln);text-align:end;white-space:nowrap}
+.pt>.l{text-align:start}.pt>.l.lk:hover{text-decoration:underline}
+.pt>.h{color:var(--mu);font-size:11.5px;border-top:0;padding-top:0}
+/* ux */
+kbd{font:inherit;font-size:11px;border:1px solid var(--ln2);border-radius:3px;padding:0 5px;color:var(--mu);white-space:nowrap}
+.lk{cursor:pointer}
+.tr.lk:hover{background:var(--p2)}
+.ag{cursor:pointer}.ag:hover{color:var(--tx)}
+.ag.flt .nm{color:var(--ac);font-weight:600}
+.cor.lk:hover>span:first-child{text-decoration:underline}
+#feedcnt .lk{color:var(--ac)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+.modal.on{display:flex}
+.box{background:var(--p1);border:1px solid var(--ln2);border-radius:6px;width:min(560px,92vw);max-height:72vh;overflow:auto}
+#palq{width:100%;border:0;border-bottom:1px solid var(--ln);background:none;padding:14px 16px;font-size:15px;outline:0}
+.pi{display:flex;gap:10px;padding:8px 16px;cursor:pointer;align-items:baseline}
+.pi.on,.pi:hover{background:var(--p3)}
+.pi small{color:var(--mu);margin-inline-start:auto;font-size:11.5px;white-space:nowrap}
+#helpbox{padding:20px 22px 22px}
+#helpbox h3{margin:0 0 10px;font-size:14px;font-weight:600}
+.keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;font-size:12.5px;color:var(--tx2);align-items:center}
+.keys kbd{justify-self:start}
+.nfwrap{position:relative}
+#nfb{gap:6px}#nfb .cnt{background:var(--bad);color:#fff;border-radius:2px;font-size:10.5px;padding:0 5px;font-weight:600}
+.nfbox{position:fixed;top:52px;inset-inline-end:12px;width:min(380px,94vw);max-height:70vh;overflow:auto;background:var(--p1);border:1px solid var(--ln2);border-radius:6px;z-index:1900;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nfbox[hidden]{display:none}
+.nfbox .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--p1)}
+.nfbox h3{margin:0;font-size:13px;font-weight:600}
+.nfi{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;padding:9px 14px;border-bottom:1px solid var(--ln);font-size:12.5px;align-items:start}
+.nfi>i{width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:5px}
+.nfi small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
+.nfi.new{background:var(--p2)}
+.nfi button{border:1px solid var(--ln2);background:none;color:inherit;border-radius:3px;font-size:11.5px;padding:2px 8px}
+.pin{width:22px;height:28px}.pin svg{display:block;width:22px;height:28px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.chat{position:fixed;bottom:12px;inset-inline-end:12px;width:min(400px,94vw);height:min(560px,76vh);display:flex;flex-direction:column;background:var(--p1);border:1px solid var(--ln2);border-radius:6px;z-index:1850;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.chat[hidden]{display:none}
+.chd{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--ln)}
+.chd .x{margin-inline-start:auto;border:0;background:none;color:var(--mu);font-size:17px;line-height:1;padding:0 4px}
+.chm{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:8px 11px;border-radius:6px;font-size:13px;white-space:pre-wrap;line-height:1.45;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--ac);color:var(--onac)}
+.msg.a{align-self:flex-start;background:var(--p2);border:1px solid var(--ln)}
+.msg.e{border-color:var(--bad)}
+.msg small{display:block;color:var(--mu);font-size:11px;margin-top:4px}
+.sug{display:flex;flex-wrap:wrap;gap:6px}
+.sug button,.ofl button{border:1px solid var(--ln2);background:none;color:inherit;border-radius:14px;padding:4px 10px;font-size:12px}
+.ofl button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+#chf{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--ln);align-items:flex-end}
+#chi{flex:1;resize:none;background:var(--p2);border:1px solid var(--ln2);border-radius:4px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;min-height:38px;max-height:120px}
+#chi:focus{outline:0;border-color:var(--ac)}
+.chn{padding:0 14px 10px;font-size:11px;color:var(--mu)}
+.ofl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.startov{top:50%;left:50%;transform:translate(-50%,-50%);padding:20px 24px;width:min(380px,90%);text-align:center;z-index:650}
+.startov[hidden]{display:none}
+.startov b{display:block;font-size:15px;margin-bottom:6px}.startov p{margin:0 0 14px;font-size:12.5px;color:var(--tx2);line-height:1.5}
+#chatb,#runb,#resetb{white-space:nowrap}.top>*{flex-shrink:0}.top .tabs{flex-shrink:0}@media(max-width:1640px){.badge,#find{display:none}}@media(max-width:1500px){#focusb,#theme{display:none}#speed button[data-v="1"]{display:none}}@media(max-width:2100px){.brand small{display:none}}@media(max-width:1500px){#chatb span{display:none}}
+#runb{min-width:64px;justify-content:center}#runb.pri{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.srov{top:12px;inset-inline-end:12px;width:300px;padding:10px 12px;font-size:12.5px;z-index:640;border-color:#8b6cf0}
+.srov[hidden]{display:none}.srov b{display:block;margin-bottom:2px}.srov .row{margin-top:8px}
+.srs h3{color:#a78bfa}.srt{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.srt td{border-top:1px solid var(--ln);padding:5px 4px;vertical-align:top}
+.srt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.esc{color:var(--bad)}
+pre.srctx{white-space:pre-wrap;font-size:11.5px;max-height:220px;overflow:auto;background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:8px}
+#brain button{white-space:nowrap}@media(max-width:2000px){.ctl label,#find kbd{display:none}}@media(max-width:1800px){#find{display:none}}@media(max-width:1700px){#focusb{display:none}#speed button[data-v="1"]{display:none}}@media(max-width:1500px){#helpb,#theme{display:none}}@media(max-width:1300px){.brand .ar{display:none}.top .tabs button{padding-left:7px;padding-right:7px}}@media(max-width:1380px){.badge{display:none}#speed button[data-v="30"]{display:none}.top{gap:8px}}#brain button[disabled]{opacity:.45;cursor:not-allowed}
+.pri{display:inline-block;font-size:10.5px;font-weight:600;border-radius:3px;padding:0 6px;margin-inline-start:6px;border:1px solid;line-height:16px;vertical-align:1px;white-space:nowrap}
+.pri-express{color:var(--wa);border-color:var(--wa)}.pri-critical{background:var(--bad);color:#fff;border-color:var(--bad)}
+.toasts{position:absolute;top:76px;inset-inline-start:12px;z-index:600;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.toast{background:var(--tx);color:var(--bg);border-radius:4px;padding:7px 12px;font-size:12.5px;display:flex;gap:14px;align-items:center;animation:tin .25s ease;max-width:420px}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+.toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0;white-space:nowrap}
+.scen #incs{display:block}
+.inc{display:grid!important;grid-template-columns:1fr auto auto;gap:10px;align-items:center;font-size:12px;border-top:1px solid var(--ln);padding-top:6px;margin-top:7px}
+.inc span:first-child::first-letter{text-transform:uppercase}
+.inc .x{border:0;background:none;color:var(--mu);font-size:15px;line-height:1;padding:0 4px}
+textarea.ed{display:block;width:100%;min-height:92px;background:var(--p2);border:1px solid var(--ln2);border-radius:4px;padding:8px 10px;color:inherit;font:inherit;font-size:12.5px;margin:8px 0 10px;resize:vertical}
+textarea.ed:focus{outline:0;border-color:var(--ac)}
+body.focus .grid{grid-template-columns:minmax(0,1fr)}body.focus aside{display:none}
+@media(max-width:1700px){#find kbd,.ctl label{display:none}.top{gap:12px}}
+@media(max-width:1280px){.grid{grid-template-columns:260px minmax(0,1fr) 380px}.brand small,.badge{display:none}}
+@media(max-width:1040px){.grid{grid-template-columns:minmax(0,1fr) 360px}.left{display:none}.ctl label{display:none}}
+
+.ctlrow{display:contents}
+@media(max-width:760px){
+body{grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+.top{flex-wrap:wrap;gap:6px 6px;padding:6px 8px 0;align-items:center}
+.top>*{align-self:center}
+.brand small,.brand .ar,.badge,#find,#focusb,#helpb,#theme,.ctl label{display:none!important}
+.brand b{font-size:15px}
+.lang{padding:4px 8px;height:30px;font-size:12px}
+.clock{font-size:15px;min-width:44px}
+.runctl{gap:5px}#runb{min-width:56px}
+.tabs{order:10;width:100%;overflow-x:auto;height:36px;scrollbar-width:none;margin:0 -8px;padding:0 4px;width:calc(100% + 16px);border-top:1px solid var(--ln)}
+.tabs::-webkit-scrollbar{display:none}
+.top .tabs button{padding:0 11px}
+.ctlrow{order:20;display:flex;gap:8px;width:calc(100% + 16px);margin:0 -8px;padding:0 8px 6px;overflow-x:auto;scrollbar-width:none}
+.ctlrow::-webkit-scrollbar{display:none}
+.ctlrow .ctl{flex:none}
+.seg button{padding:5px 10px}
+#speed button[data-v="1"],#speed button[data-v="30"]{display:flex!important}
+.grid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(220px,46%) minmax(0,1fr)}
+.left{display:none}
+.right{border-inline-start:0;border-top:1px solid var(--ln)}
+body.focus .grid{grid-template-rows:minmax(0,1fr)}
+.sec{padding:12px 12px 14px}
+.panel table{display:block;overflow-x:auto;max-width:100%}
+.leaflet-control-zoom{display:none}
+.kpis{top:6px;inset-inline-start:6px;max-width:calc(100% - 12px);overflow-x:auto;pointer-events:auto;scrollbar-width:none}
+.kpi{padding:4px 9px 5px;flex:none}.kpi small{font-size:10px}.kpi b{font-size:15px}.kpi em{font-size:10.5px}
+.legend{display:none}
+.scen{bottom:6px;inset-inline-start:6px;inset-inline-end:6px;max-width:none;padding:5px 6px}
+.scen h4{display:none}
+.scen>div:first-of-type{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.scen .chip{flex:none;white-space:nowrap;padding:4px 9px}
+#incs{max-height:64px;overflow:auto}
+.selcard{top:auto;bottom:6px;left:6px;right:6px;width:auto;max-height:62%;z-index:700}
+.srov{top:52px;left:6px;right:6px;width:auto}
+.toasts{top:52px;left:6px;right:6px;align-items:stretch}.toast{max-width:none}
+.startov{width:calc(100% - 24px);padding:16px}
+.chat{inset:0;width:100%;height:100%;border-radius:0;border:0}
+#chi{font-size:16px}
+.nfbox{top:8px;left:6px;right:6px;width:auto;max-height:80vh}
+.modal{padding-top:5vh}.box{width:94vw;max-height:85vh}
+#palq{font-size:16px}
+.top{gap:6px 5px}.lang{padding:4px 7px}
+#lang{font-size:0;min-width:34px;justify-content:center}#lang::after{font-size:12.5px;font-weight:600;content:'ع'}:root[lang=ar] #lang::after{content:'EN'}
+.toast:nth-child(n+2){display:none}.toast{padding:6px 10px;font-size:12px}
+.scen{bottom:20px}.leaflet-control-attribution{font-size:8.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:400px){.top{gap:6px 4px}.lang{padding:4px 6px;font-size:11.5px}.clock{font-size:14px;min-width:38px}.brand b{font-size:14px;letter-spacing:.03em}#runb{min-width:0}#lang{min-width:30px}}
+.feed.nf-in{max-height:46vh;overflow:auto;margin:0 -16px}.feed.nf-in .tr{padding-left:16px;padding-right:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>SAER</b><span class="ar">سائر</span><small data-i="brand.sub"></small></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="lead" class="on"><span data-i="tab.lead"></span></button>
+    <button data-tab="orders"><span data-i="tab.orders"></span><span class="cnt" id="ocnt" hidden>0</span></button>
+    <button data-tab="disp"><span data-i="tab.disp"></span><span class="cnt" id="qcnt" hidden>0</span></button>
+    <button data-tab="plan"><span data-i="tab.plan"></span></button>
+    <button data-tab="agents"><span data-i="tab.agents"></span></button>
+  </nav>
+  <span class="badge" data-i="badge.sim"></span>
+  <button class="lang" id="find"><span data-i="find"></span>&nbsp;&nbsp;<kbd>Ctrl K</kbd></button>
+  <div class="sp"></div>
+  <div class="ctlrow">
+  <div class="ctl"><label data-i="ctl.auto"></label>
+    <div class="seg" id="auto"><button data-v="2" class="on" data-i="auto.2"></button><button data-v="3" data-i="auto.3"></button></div></div>
+  <div class="ctl"><label data-i="brain.label"></label><div class="seg" id="brain"><button data-b="silk" data-i="brain.silk"></button><button data-b="local" class="on" data-i="brain.local"></button></div></div>
+  <div class="ctl"><label data-i="ctl.speed"></label>
+    <div class="seg" id="speed"><button data-v="0" class="on" aria-label="Pause"><svg width="9" height="11" viewBox="0 0 9 11"><rect width="3" height="11" fill="currentColor"/><rect x="6" width="3" height="11" fill="currentColor"/></svg></button><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="8">8×</button><button data-v="30">30×</button></div></div>
+  </div>
+  <div class="ctl runctl"><button class="lang pri" id="runb" data-i="run.start"></button><button class="lang" id="resetb" data-i="run.reset"></button></div>
+  <div class="clock" id="clock">--:--</div>
+  <button class="lang" id="focusb" title="Map focus (F)" aria-label="Map focus"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.5V1h3.5M8.5 1H12v3.5M12 8.5V12H8.5M4.5 12H1V8.5"/></svg></button>
+  <button class="lang" id="chatb"><svg width="14" height="13" viewBox="0 0 14 13" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 2.5a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H6l-3 2.5V9H3a1.5 1.5 0 0 1-1.5-1.5z"/></svg>&nbsp;<span data-i="chat.open"></span></button>
+  <button class="lang" id="nfb" aria-label="Notifications" title="Notifications"><svg width="13" height="14" viewBox="0 0 13 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10.5h9l-1.2-1.6V6a3.3 3.3 0 0 0-6.6 0v2.9z"/><path d="M5.2 12.4a1.4 1.4 0 0 0 2.6 0"/></svg><span class="cnt" id="nfcnt" hidden>0</span></button>
+  <button class="lang" id="helpb" aria-label="Help">?</button>
+  <button class="lang" id="theme" title="Light / dark" aria-label="Light / dark"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+  <button class="lang" id="lang">العربية</button>
+</header>
+<main class="grid">
+  <aside class="left">
+    <div class="hd"><h2 data-i="left.title"></h2><span class="live"><i></i><span data-i="live"></span></span></div>
+    <div class="roster" id="roster"></div>
+    <div class="hd"><h2 data-i="left.feed"></h2><span class="mut sm" id="feedcnt"></span></div>
+    <div class="feed" id="feed"></div>
+  </aside>
+  <section class="mapwrap">
+    <div id="map"></div>
+    <div class="kpis ov" id="kpis"></div>
+    <div class="selcard ov" id="selcard"></div>
+    <div class="scen ov"><h4 data-i="scen.title"></h4><div>
+      <button class="chip" data-scen="crash" data-i="scen.crash"></button>
+      <button class="chip" data-scen="fog" data-i="scen.fog"></button>
+      <button class="chip" data-scen="port" data-i="scen.port"></button>
+      <button class="chip" data-scen="surge" data-i="scen.surge"></button>
+      <button class="chip" data-scen="crit" data-i="scen.crit"></button>
+      <button class="chip" data-scen="clear" data-i="scen.clear"></button></div><div id="incs"></div></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="srov ov" id="srov" hidden></div>
+    <div class="startov ov" id="startov"><b data-i="run.title"></b><p data-i="run.hint"></p><button class="btn pri" id="startb2" data-i="run.start"></button></div>
+    <div class="legend ov" id="legend"></div>
+  </section>
+  <aside class="right">
+    <div class="hd"><h2 id="ptitle"></h2><span class="mut sm" id="psub"></span></div>
+    <div class="panel" id="panel"></div>
+  </aside>
+</main>
+<div class="nfbox" id="nfbox" hidden></div>
+<div class="chat" id="chat" hidden><div class="chd"><b data-i="chat.title"></b><span class="mut sm" data-i="chat.sub"></span><button class="x" id="chatx" aria-label="Close">×</button></div><div class="chm" id="chm"></div><form id="chf"><textarea id="chi" rows="1"></textarea><button class="btn pri" id="chs" type="submit" data-i="chat.send"></button></form><div class="chn" data-i="chat.note"></div></div>
+<div class="modal" id="pal"><div class="box"><input id="palq" autocomplete="off" spellcheck="false"><div id="pall"></div></div></div>
+<div class="modal" id="help"><div class="box" id="helpbox"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+const NODES={
+ PK:{ll:[25.3625,55.3790],k:'port',en:'Port Khalid',ar:'ميناء خالد',w:4},
+ HM:{ll:[25.4660,55.4850],k:'port',en:'Hamriyah Port & Free Zone',ar:'ميناء ومنطقة الحمرية الحرة',s_en:'Hamriyah',s_ar:'الحمرية',w:4},
+ SAIF:{ll:[25.3290,55.5130],k:'port',en:'SAIF Zone · Airport',ar:'المنطقة الحرة بمطار الشارقة',s_en:'SAIF Zone',s_ar:'سيف',w:4},
+ IND:{ll:[25.3120,55.4150],k:'ind',en:'Industrial Areas',ar:'المناطق الصناعية',s_en:'Industrial',s_ar:'الصناعية',w:5},
+ CITY:{ll:[25.3250,55.3850],k:'city',en:'Sharjah City Centre',ar:'مركز مدينة الشارقة',s_en:'City Centre',s_ar:'مركز المدينة',w:2},
+ MUW:{ll:[25.2960,55.4700],k:'city',en:'Muwaileh · University City',ar:'مويلح · المدينة الجامعية',s_en:'Muwaileh',s_ar:'مويلح',w:2},
+ SAJ:{ll:[25.3300,55.6300],k:'ind',en:'Al Sajaa Industrial',ar:'الصجعة الصناعية',s_en:'Al Sajaa',s_ar:'الصجعة',w:3},
+ DHD:{ll:[25.2880,55.8820],k:'town',en:'Al Dhaid',ar:'الذيد',w:2},
+ MLH:{ll:[25.1300,55.8850],k:'town',en:'Mleiha',ar:'مليحة',w:1},
+ MDM:{ll:[24.9760,55.7900],k:'town',en:'Al Madam',ar:'المدام',w:1},
+ KFK:{ll:[25.3500,56.3650],k:'port',en:'Khorfakkan Port',ar:'ميناء خورفكان',s_en:'Khorfakkan',s_ar:'خورفكان',w:3},
+ KLB:{ll:[25.0500,56.3500],k:'town',en:'Kalba',ar:'كلباء',w:1},
+ DBA:{ll:[25.6170,56.2700],k:'town',en:'Dibba Al-Hisn',ar:'دبا الحصن',w:1}
+};
+const NODE_IDS=Object.keys(NODES);
+/* Road geometry: real driving routes between hubs (OpenStreetMap via OSRM), encoded polylines. u = urban factor, ban = truck-restriction corridor (simulated rule). */
+const EDGES=[
+ {a:'PK',b:'CITY',km:6.7,min:10,u:.95,ban:1,poly:'wrxyCye_qInBuDdGxRfH?bA`AbDgB~^rH|c@aBzZaD`Dd@~HxH~FgH|PjB`S_@`WmGtVkUbCsEv@{KoBuJs@gNcF_HqHkAvGfBtD`EhChU'},
+ {a:'PK',b:'IND',km:9.9,min:13,u:.9,ban:1,poly:'wrxyCye_qInBuDdGxRjJ`AbDgBr_@tHr_AeG~M~IhFeH|^bBl]gHxZ_\\z@mJcCqWcI}LaWoAoHoO`Y_MpGwQrtAenBlDhC'},
+ {a:'CITY',b:'IND',km:7.2,min:8,u:.95,ban:1,poly:'cfqyCgl`qI|@xDHhDg@xE_BzDgVnUsDpBcHlB]h@fHcB`EqBxUwTpCuFl@kIsBcLUmKkCoGsC{BkCw@mCQwG`@mFy@_BaBoEmLxJiGtGw@pD}BlAuBxA{GhBeErtAenBlDhC'},
+ {a:'PK',b:'HM',km:29.3,min:34,u:.75,poly:'wrxyCye_qInBuDdGxRxn@jGn`AaGhMzIfDeDaoA{y@z@oe@_YeeAzRuv@qNsaBdd@wp@q@{Fky@kb@}bEqtDq|BggAuv@kj@{q@khAcvDukAiEcF~DuDcCn[apAxpCn[dP'},
+ {a:'HM',b:'SAIF',km:30.7,min:33,u:.6,poly:'_ylzCc}sqIcWqR`mAugCt[eFvrClw@r{@joAty@xk@lvBfbAp~FbcFbm@inBtw@itA~^mcAvaAi~FjGmCuCjFsImJlEh@kB~ZeQzaAaJkEfOe[gSaN'},
+ {a:'IND',b:'MUW',km:9.7,min:12,u:.85,ban:1,poly:'aunyCgifqIn@^qD_FxdBe`C`@}CiBmDwGt@iKmFqrAm|@qM}Jc@uCtwAmwC|BOdTvNjBrENzRz@a@'},
+ {a:'IND',b:'SAIF',km:17.3,min:19,u:.8,poly:'aunyCgifqIaC_EzeBceCiBmDwGt@iKmFmfBujAedBkqAs@mMf^qiAtw@qmEdEwd@bBuDfDf@DtD{Ct@sImJzBaApAjBkB~ZeQzaAaJkEfOe[gSaN'},
+ {a:'MUW',b:'SAIF',km:10.5,min:14,u:.7,poly:'ivkyCk~pqIKmP`AkDuZ_Ri@}CzLy[fBsAL{CnLsZbBkAPaDx[gz@dDC`@cBerD_zB{AyDrCoAz@nA@nEcDb`@_Lpo@kBjFaJkEfOe[gSaN'},
+ {a:'SAIF',b:'SAJ',km:17.1,min:24,u:.5,poly:'{_qyC{eyqIfS`NvAuCjB}JaEuCh@iK_EqD~FmQrQrHv@bEqDbAgAiFvVcyCnAaGbGgCoP_BcKo^{PcRcyBc}@n`AkmGis@gOqJcGrq@}aCdFhB'},
+ {a:'HM',b:'SAJ',km:31.3,min:33,u:.45,poly:'_ylzCc}sqIcWqRvjAkfC~]oGxrBhl@xhAefDdu@g~C|vCd|@jv@mlD~WigBQy|@cYwVbF{OI{r@qM_m@rFyj@`UhC~xBnfAhjBvg@pEvOls@ugCdFhB'},
+ {a:'SAJ',b:'DHD',km:34.2,min:28,u:.25,poly:'ogryCmfprIeFiBzUeo@pxFj{B_PwYfYa~AwEmgClp@c`ChG}n@tGspD_Qy|@FowCdNsuAcCu~AjTw}Bma@keFlBe`AeNyfDnCaVau@gX~IK'},
+ {a:'DHD',b:'MLH',km:21.3,min:19,u:.15,poly:'k_jyC}matImK\\vs@lZ|y@fEb`@as@`pCerDpb@{OphBsI~uCbFh}AnXx|GpxDfNuY`V`J'},
+ {a:'MLH',b:'MDM',km:24.9,min:26,u:.15,poly:'kckxCocbtI|DrCuNpWwXaR_CzBxp@fY~_Avp@zjFltBtm@d_@`p@jw@dj@f|A|\\z]l}@v[|}@zh@xxBrCxb@nHnfBfvAtr@pv@bx@t[{XqNjD{NgDw[lOsO'},
+ {a:'MUW',b:'MLH',km:51.3,min:38,u:.3,poly:'ivkyCk~pqIt@qRv{AjdAfSc`@zOrKf`Ngcg@dtDqqPfKizAcDgiInPejCn_C}eFjy@`[jMaZ`V`J'},
+ {a:'DHD',b:'KFK',km:66,min:52,u:.2,poly:'k_jyC}matImK\\vs@lZz`AZxcDc{ExqAeXnF_n@v`BeqDbk@kxEcmAedGLyyCcZefEdKo{B{q@ecDsvAcoDgi@aZkqAxGm[sV}hAihCuFejAqYjOsKkK~HsN}P}Kqm@_nDcn@gp@ktAbDgyAm{Asx@{M}ZwZmA}fDwJiVdRatAo_@kzAjE_p@~m@idA`Bu\\y@}[_h@v@m^mTjh@w}@w@wV}MjD'},
+ {a:'DHD',b:'DBA',km:72.7,min:62,u:.15,poly:'k_jyC}matImK\\`NzA_A}eEny@siGyu@g~BqQekDal@wr@{f@isAfl@uwHeJodDjc@}f@pCcw@qeAw{AuMafA`c@s~AT}n@y`Bw`@{mAbZwz@{ZizAby@imDoSedCibCueE_x@eaB~@onAhh@ghAjHqdB}f@{u@qwAckAchA_mGaiBuuE_lEge@fi@ga@ub@wIbKuNaQ}OrQq^sRcVpOkKwO'},
+ {a:'KFK',b:'DBA',km:40.6,min:44,u:.25,poly:'s`vyCcw_wI|O|LaSjd@g]p_@ws@lTk{IuNcnBqP_sBun@_jBeJm]tPms@kBo\\fWedCqf@kDnc@oRxJgfG|EmqArc@wzAeXmm@nFyv@lwAEpg@lPr[gObsBwj@vBlRzgBgsAfaBxLpX'},
+ {a:'KFK',b:'KLB',km:37.2,min:39,u:.3,poly:'s`vyCcw_wIdZmHzHfr@j~@~j@dtA}AzVly@nwAy`A`hCjZddB}nAlyBbFp`H~t@dhFxCvzAaZjxKsU~@lPlkDxHh@d]jKaC'},
+ {a:'MLH',b:'KLB',km:61.2,min:49,u:.15,poly:'kckxCocbtIwHd\\qjAy{@`aDmeJcLi\\q}@qo@sqA{gEemAsiBcQmp@HmnDk[e|Bq@cbBph@{tCkUy}@zC_rAg[w_Afo@wgFoGi|Avd@yxCjuBksCmC{qBjy@ckCvFocBdmC{aCmEmvDzMwcAxoBqC~@lP|jDtHx@h]jKaC'},
+ {a:'MUW',b:'MDM',km:56.8,min:50,u:.3,poly:'ivkyCk~pqIt@qRv{AjdAfSc`@tO|KjmKo``@`zSccCf\\dJwCqj@zRc^zqQefUbmDdP~IeFw[aKBek@lOsO'}
+];
+/* Emirate of Sharjah boundary (OpenStreetMap, simplified; includes territorial waters) as [lng,lat] */
+const BOUNDARY=[
+[[55.098,25.525],[55.332,25.328],[55.355,25.328],[55.349,25.313],[55.364,25.298],[55.386,25.303],[55.629,25.210],[55.662,25.052],[55.662,24.989],[55.717,24.834],[55.737,24.757],[55.821,24.794],[55.815,24.799],[55.813,24.911],[55.852,24.966],[55.911,24.965],[55.961,25.006],[55.993,25.043],[55.977,25.079],[55.999,25.109],[56.006,25.152],[56.007,25.167],[55.995,25.174],[55.984,25.205],[56.004,25.210],[55.996,25.254],[56.004,25.273],[55.999,25.303],[55.965,25.327],[55.965,25.341],[55.975,25.341],[55.979,25.349],[56.013,25.341],[56.015,25.363],[56.008,25.389],[55.995,25.392],[55.979,25.362],[55.945,25.362],[55.937,25.391],[55.919,25.369],[55.896,25.363],[55.894,25.355],[55.904,25.345],[55.898,25.329],[55.815,25.312],[55.792,25.330],[55.811,25.340],[55.793,25.371],[55.810,25.376],[55.758,25.398],[55.743,25.419],[55.694,25.416],[55.623,25.435],[55.591,25.465],[55.552,25.488],[55.518,25.522],[55.376,25.699],[55.324,25.623],[55.477,25.447],[55.488,25.442],[55.537,25.446],[55.628,25.416],[55.630,25.410],[55.593,25.369],[55.499,25.356],[55.458,25.376],[55.428,25.393],[55.235,25.570],[55.170,25.560],[55.098,25.525]],
+[[56.169,25.066],[56.196,25.018],[56.179,24.976],[56.197,24.945],[56.192,24.938],[56.201,24.938],[56.214,24.918],[56.229,24.925],[56.234,24.913],[56.245,24.915],[56.252,24.908],[56.273,24.905],[56.280,24.891],[56.279,24.922],[56.263,24.935],[56.286,24.954],[56.302,24.981],[56.311,24.973],[56.343,24.972],[56.383,24.982],[56.594,25.009],[56.587,25.099],[56.316,25.102],[56.324,25.074],[56.321,25.019],[56.305,24.998],[56.301,25.003],[56.291,25.000],[56.291,24.990],[56.277,24.989],[56.247,24.987],[56.240,25.005],[56.242,25.021],[56.203,25.058],[56.201,25.069],[56.180,25.077],[56.169,25.066]],
+[[56.210,25.311],[56.225,25.279],[56.224,25.263],[56.258,25.287],[56.259,25.295],[56.244,25.317],[56.268,25.337],[56.283,25.335],[56.281,25.331],[56.291,25.325],[56.307,25.329],[56.320,25.302],[56.323,25.310],[56.349,25.306],[56.371,25.326],[56.450,25.313],[56.601,25.311],[56.597,25.393],[56.590,25.418],[56.365,25.420],[56.303,25.381],[56.297,25.367],[56.278,25.353],[56.250,25.347],[56.223,25.313],[56.210,25.311]],
+[[56.259,25.617],[56.268,25.605],[56.287,25.618],[56.279,25.630],[56.259,25.617]],
+[[56.268,25.279],[56.274,25.261],[56.285,25.263],[56.285,25.272],[56.293,25.276],[56.278,25.290],[56.268,25.279]]
+];
+const CUST=[['Al Noor Building Materials','النور لمواد البناء'],['Gulf Fresh Foods','الخليج للأغذية الطازجة'],['Sahara Steel Works','الصحراء لأعمال الحديد'],['Blue Dune Electronics','الكثيب الأزرق للإلكترونيات'],['Khor Marine Supplies','خور للتجهيزات البحرية'],['Mleiha Dairy Farms','مزارع مليحة للألبان'],['Falcon Petrochem','الصقر للبتروكيماويات'],['Oasis Furniture','الواحة للأثاث'],['Corniche Pharma','الكورنيش للأدوية'],['Desert Rose Textiles','وردة الصحراء للمنسوجات']];
+const CARRIERS=[['Sahm Logistics','سهم للخدمات اللوجستية'],['Rimal Transport','رمال للنقل'],['Bahr Freight','بحر للشحن'],['Najm Cargo','نجم للشحن']];
+const CARGO={general:{type:'box',en:'general goods',ar:'بضائع عامة'},container:{type:'container',en:'containers',ar:'حاويات'},chilled:{type:'reefer',en:'chilled food',ar:'أغذية مبردة'},steel:{type:'flatbed',en:'steel & building materials',ar:'حديد ومواد بناء'},chem:{type:'tanker',haz:1,en:'chemicals (hazmat)',ar:'مواد كيميائية (خطرة)'}};
+const TYPES={box:{cap:12,en:'box truck',ar:'شاحنة صندوقية'},container:{cap:28,en:'container trailer',ar:'مقطورة حاويات'},reefer:{cap:18,en:'reefer',ar:'شاحنة مبردة'},flatbed:{cap:30,en:'flatbed',ar:'شاحنة مسطحة'},tanker:{cap:24,en:'tanker',ar:'صهريج'}};
+const CHAN={wa:['WhatsApp','واتساب'],em:['email','البريد الإلكتروني'],po:['shipper portal','بوابة الشاحنين'],ph:['phone call','اتصال هاتفي'],edi:['EDI','الربط الإلكتروني']};
+const BAN=[[390,510],[1050,1200]]; // truck-restriction windows on urban corridors (simulated rule): 06:30–08:30, 17:30–20:00
+const AGENTS={
+ orch:{c:'#f5c451',ic:'◆',en:'Orchestrator',ar:'المنسّق',tools:['plan.decompose','agent.delegate','plan.verify','hitl.request'],d_en:'Breaks each goal into steps, delegates to specialist agents, verifies the result against the deadline and decides whether a human must approve.',d_ar:'يقسّم كل هدف إلى خطوات، يفوّض الوكلاء المتخصصين، يتحقق من النتيجة مقابل الموعد النهائي ويقرر إن كانت تحتاج موافقة بشرية.'},
+ intake:{c:'#38bdf8',ic:'✉',en:'Intake',ar:'الاستقبال',tools:['nlp.extract','memory.lookup','request.clarify'],d_en:'Reads requests from WhatsApp, email, portal, phone and EDI and turns them into one structured shipment order.',d_ar:'يقرأ الطلبات من واتساب والبريد والبوابة والهاتف ويحوّلها إلى أمر شحن منظم واحد.'},
+ comp:{c:'#a78bfa',ic:'✔',en:'Compliance',ar:'الامتثال',tools:['rules.check','docs.request','docs.verify','gate.prebook'],d_en:'Checks cargo class, weight, permits and truck-restriction windows. Requests missing documents on its own.',d_ar:'يتحقق من فئة الحمولة والوزن والتصاريح وأوقات حظر الشاحنات، ويطلب المستندات الناقصة تلقائياً.'},
+ fleet:{c:'#fb923c',ic:'⛟',en:'Fleet Matcher',ar:'مطابقة الأسطول',tools:['fleet.query','fleet.score','fleet.reserve'],d_en:'Scores available vehicles by type, capacity and distance to pickup, then reserves the best one.',d_ar:'يقيّم المركبات المتاحة حسب النوع والسعة والمسافة إلى نقطة التحميل ثم يحجز الأفضل.'},
+ route:{c:'#2dd4bf',ic:'➤',en:'Route Planner',ar:'مخطط المسارات',tools:['route.plan','route.replan','twin.forecast'],d_en:'Time-dependent routing on the digital twin: uses forecast congestion, incidents and restriction windows.',d_ar:'تخطيط مسارات معتمد على الزمن في التوأم الرقمي: يستخدم توقعات الازدحام والحوادث وأوقات الحظر.'},
+ slot:{c:'#4ade80',ic:'◷',en:'Slot Optimizer',ar:'محسّن المواعيد',tools:['slots.scan','twin.forecast','slots.book'],d_en:'Scans departure windows and recommends the timing with the shortest, most reliable trip.',d_ar:'يفحص نوافذ الانطلاق ويوصي بالتوقيت الأقصر والأكثر موثوقية.'},
+ sent:{c:'#f87171',ic:'◉',en:'Delay Sentinel',ar:'راصد التأخير',tools:['twin.watch','eta.predict','memory.write'],d_en:'Watches every truck in the twin, predicts late arrivals before they happen and triggers re-planning.',d_ar:'يراقب كل شاحنة في التوأم، يتنبأ بالتأخير قبل وقوعه ويطلق إعادة التخطيط.'},
+ comms:{c:'#f472b6',ic:'✎',en:'Customer Comms',ar:'تواصل العملاء',tools:['notify.draft','notify.send'],d_en:'Drafts bilingual customer notices. Sends only after approval, or automatically inside guardrails.',d_ar:'يصوغ إشعارات العملاء باللغتين. يرسل بعد الموافقة فقط، أو تلقائياً ضمن الضوابط.'},
+ ins:{c:'#d9b25f',ic:'✦',en:'Insights',ar:'الرؤى',tools:['twin.aggregate','kpi.compute','policy.simulate'],d_en:'Turns live twin data into leadership insights and policy suggestions.',d_ar:'يحوّل بيانات التوأم الحية إلى رؤى ومقترحات سياسات للقيادة.'},
+ silk:{c:'#a78bfa',ic:'◆',en:'SilkRunner',ar:'SilkRunner',tools:['issues.create','executions.get','hitl.respond'],d_en:'The SAER Planning flow on SilkRunner. In SilkRunner mode it makes every dispatch, routing and notice decision.',d_ar:'مسار تخطيط سائر على SilkRunner. في وضع SilkRunner يتخذ كل قرارات الإرسال والمسارات والإشعارات.'},
+ human:{c:'#e6edf7',ic:'☺',en:'Dispatcher',ar:'المرحّل',tools:[],d_en:'',d_ar:''}
+};
+/* ============================== I18N ============================== */
+const I18N={en:{
+'brand.sub':'Sharjah Smart Logistics System','tab.lead':'Leadership','tab.disp':'Dispatch','tab.plan':'Slot Planner','tab.agents':'Agents','badge.sim':'Simulated data',
+'ctl.auto':'Autonomy','auto.1':'Advise','auto.2':'Approve','auto.3':'Auto','ctl.speed':'Speed','left.title':'Agent team','left.feed':'Live reasoning & actions','live':'live',
+'scen.title':'Digital twin · what-if','scen.crash':'Accident: Industrial ⇄ SAIF','scen.fog':'Fog on east-coast roads','scen.port':'Port Khalid gate congestion','scen.surge':'Demand surge','scen.clear':'Clear incidents',
+'lg.free':'Free flow','lg.busy':'Busy','lg.heavy':'Heavy','lg.jam':'Congested','lg.ban':'Truck restriction','lg.ok':'On time','lg.late':'Delayed','lg.hold':'Holding','lg.pick':'To pickup','lg.idle':'Idle / scheduled',
+'k.active':'Trucks moving','k.ontime':'On-time','k.load':'Network load','k.agent':'Agent actions','k.of':'of',
+'p.lead':'Leadership view','p.lead.s':'Emirate-wide, live','p.disp':'Dispatch desk','p.disp.s':'Human in the loop','p.plan':'Slot planner','p.plan.s':'For delivery companies','p.agents':'Agent system','p.agents.s':'How it works',
+'lead.kpi':'Today so far','lk.deliv':'Deliveries completed','lk.delay':'Average delay of late trucks','lk.saved':'Truck-hours saved by agents','lk.co2':'CO₂ avoided (estimate)','lk.notice':'Customer notices sent','lk.autoshare':'Decisions made autonomously',
+'lead.fc':'Network load · 24 h forecast','lead.fc.ban':'truck-restriction window','lead.fc.now':'now','lead.cor':'Busiest corridors now','lead.hub':'Ports & free zones','lead.hub.in':'inbound','lead.hub.at':'on site','lead.ins':'Insights agent','min':'min','kg':'kg','h':'h','t':'t','km':'km',
+'ins.hot':'Hotspot: {cor}|{load}% load with {n} trucks on it. Route Planner is steering new trips around it.',
+'ins.shift':'Shift departures to {tm}|Trips leaving then are about {save}% faster than leaving now. Slot Optimizer is recommending this window to carriers.',
+'ins.peak':'Peak building at {tm}|Network load will pass 50%. Dispatch before then or hold until it eases.',
+'ins.port':'{hub} is the busiest gate|{n} trucks inbound. Consider opening an extra gate lane or pre-booked slots.',
+'ins.east':'East-coast link: {dur} min|Industrial Areas → Khorfakkan Port right now, versus {base} min in free flow.',
+'ins.value':'Agent impact today|{min} truck-minutes saved, about {co2} kg CO₂ avoided, {auto}% of decisions handled without a human.',
+'ins.ban':'Truck restriction active until {tm}|{n} trucks are holding outside urban corridors. Agents plan around the window automatically.',
+'disp.q':'Waiting for your approval','disp.q.empty':'Nothing waiting. Agents will ask when they need you.','disp.in':'Incoming requests','disp.new':'+ Simulate request','disp.act':'Customer shipments on the road','disp.act.empty':'No customer shipments yet.',
+'q.plan':'Dispatch plan','q.notice':'Delay notice','q.reroute':'Reroute','approve':'Approve','reject':'Reject','send':'Approve & send','focus':'Show','by':'by','via':'via','deadline':'deadline','margin':'margin',
+'st.proc':'agents working','st.wait':'needs approval','st.disp':'dispatched','st.rej':'rejected','st.retry':'waiting for vehicle','st.fail':'no vehicle found',
+'stage.1':'intake','stage.2':'rules','stage.3':'fleet','stage.4':'route','stage.5':'slot','stage.6':'verify','stage.7':'notice',
+'raw':'Need {w} t of {cargo} moved from {from} to {to}, deliver by {dl}.',
+'plan.sum':'{truck} · depart {dep} · arrive {arr} · {km} km',
+'plan.from':'Pickup','plan.to':'Drop-off','plan.cargo':'Cargo','plan.w':'Weight (t)','plan.dl':'Deliver within','plan.scan':'Ask agents for the best departure slots','plan.any':'Flexible (24 h)','plan.hours':'{n} hours',
+'plan.chart':'Trip time by departure slot · next 24 h','plan.top':'Recommended slots','plan.dep':'Depart','plan.arr':'Arrive','plan.dur':'Trip','plan.risk':'Delay risk','plan.co2':'CO₂','plan.save':'{n} min faster than leaving now','plan.same':'Same as leaving now',
+'plan.book':'Book this slot','plan.booked':'Booked. Your truck appears on the map and agents will monitor it.','plan.hint':'Green = best slots · violet = waits for a truck-restriction window · dark = misses deadline. Click any bar.','plan.wait':'includes {n} min holding for restriction window',
+'risk.lo':'low','risk.md':'medium','risk.hi':'high','direct':'direct',
+'ag.graph':'Orchestration','ag.lvl':'Autonomy levels','ag.l1':'Agents recommend. A human approves every reroute, plan and notice.','ag.l2':'Agents recommend and draft. A human approves dispatch plans and customer notices. Reroutes around delays are applied automatically.','ag.l3':'Agents act end to end inside guardrails. Humans handle exceptions only.',
+'ag.guard':'Guardrails','ag.g1':'Hazmat cargo always needs human approval.','ag.g2':'Delays over 45 min are escalated to a dispatcher.','ag.g3':'Plans with under 20 min deadline margin are never auto-dispatched.','ag.g4':'Every action is logged in the audit trail with its tool call.',
+'ag.stats':'Activity','ag.tool':'Tool calls','ag.msg':'Agent steps','ag.hum':'Human approvals','ag.aut':'Autonomous decisions','ag.mem':'Shared memory','ag.mem.empty':'Nothing learned yet. Patterns appear after repeated delays.','ag.mem.row':'{cor}: recurring slowdown, seen {n}×. Used as a routing penalty.','ag.team':'The team',
+'sel.ship':'Shipment','sel.cust':'Customer','sel.cargo':'Cargo','sel.route':'Route','sel.status':'Status','sel.eta':'ETA','sel.prom':'Promised','sel.carrier':'Carrier','sel.why':'Why this route','sel.load':'load','sel.idle':'Idle at {n}','sel.sched':'Scheduled, departs {tm}',
+'s.ok':'On time','s.late':'Delayed {n} min','s.hold':'Holding (restriction)','s.pick':'Heading to pickup','s.idle':'Idle','s.sched':'Scheduled','you':'Your booking','own':'Your fleet',
+'inc.crash':'accident on {cor}','inc.fog':'fog on east-coast roads','inc.port':'gate congestion at Port Khalid',
+'orch.new':'New request {id} via {ch} from {cust}. Plan: intake → rules → fleet → route → slot → notice.',
+'intake.parsed':'Extracted: {w} t {cargo}, {from} → {to}, deliver by {dl}.','intake.assume':'Pickup contact missing. Pulled it from the customer profile in memory.',
+'comp.ok':'Checks passed: weight, cargo class, access windows.','comp.gate':'Port / free-zone stop. Gate pass pre-booked.','comp.hazmiss':'Hazmat permit not on file. Requesting it from the shipper.','comp.hazok':'Permit received and verified. Continuing.','comp.ban':'Note: truck restriction on urban corridors until {tm}.',
+'fleet.pick':'Selected {truck} ({type}, {cap} t), {dh} min from pickup. {n} candidates scored.','fleet.none':'No free {type} right now. Will retry in 30 min.',
+'route.plan':'Best route: {km} km, {via}. The alternative is {alt} min slower.','route.plan1':'Best route: {km} km, {via}.',
+'slot.pick':'Best departure {dep} → arrival {arr} ({dur} min). Leaving now would take {dur0} min.','slot.now':'Depart now → arrival {arr} ({dur} min). No better window before the deadline.',
+'orch.verify':'Plan check: arrival {arr} vs deadline {dl}. Margin {m} min','orch.verifybad':'Plan check: arrival {arr} misses deadline {dl} by {m} min. Flagging for the dispatcher.',
+'comms.confirm':'Drafted booking confirmation for {cust} (English + Arabic).','orch.await':'Sent to the dispatcher for approval.','orch.auto':'Within guardrails. Dispatched autonomously.',
+'human.approve':'Dispatcher approved {id}.','human.reject':'Dispatcher rejected {id}.','human.book':'Carrier booked the {dep} slot, {from} → {to}.',
+'sent.inc':'Incident: {what}. {n} shipments exposed.','sent.clear':'Incident cleared: {what}. Forecasts refreshed.','sent.delay':'{ship} now forecast {slip} min late ({cor} at {load}% load).','sent.recov':'{ship} is back on schedule. No notice needed.',
+'route.re':'Reroute found for {ship}, {via}: saves {save} min.','route.nore':'No faster path for {ship}. Holding the current route.','route.applied':'Reroute applied to {ship}.','route.ask':'Reroute for {ship} needs approval.',
+'comms.delay':'Drafted delay notice for {cust}: new ETA {eta}.','comms.sent':'Notice sent to {cust}.','guard.esc':'Guardrail: long delay or hazmat cargo. Human approval required.','guard.plan':'Guardrail: hazmat or thin margin. Human approval required.',
+'ins.pub':'Published {n} insights for leadership.','slot.scan':'Scanned {n} slots {from} → {to}. Best {dep} ({dur} min), worst {wdep} ({wdur} min).','mem.learn':'Memory updated: recurring slowdown on {cor}.',
+'n.confirm':'Dear {cust}, shipment {id} ({w} t {cargo}) is confirmed. Pickup {dep} from {from}, estimated arrival {arr} at {to}. Truck {truck}.',
+'n.delay':'Dear {cust}, shipment {id} is running late because of traffic on {cor}. New estimated arrival {eta} (was {old}). We apologise and are monitoring it closely.',
+'n.reroute':'Move {ship} onto the faster route, {via}. Saves about {save} min.',
+'pf.title':'Agent performance','pf.by':'By agent','pf.iss':'Recent issues and how they were handled','pf.iss.empty':'No issues so far.',
+'pf.task':'Requests planned successfully','pf.task.d':'Shipment requests that ended in a dispatched plan, out of all requests that finished (failed and rejected ones count against).',
+'pf.step':'Step success rate','pf.step.d':'Agent steps that completed on the first attempt.','pf.err':'Error rate','pf.err.d':'Steps that failed on the first attempt: tool timeouts, missing documents, no free truck, plans that miss the deadline.',
+'pf.rec':'Errors recovered without a human','pf.rec.d':'Errors the agents fixed themselves by retrying, requesting a document or waiting for a truck.',
+'pf.acc':'Dispatcher acceptance','pf.acc.d':'Agent proposals the dispatcher approved, out of all proposals decided.','pf.edit':'Notices edited before sending','pf.edit.d':'Approved items whose text the dispatcher changed first.',
+'pf.eta':'ETA forecast error','pf.eta.d':'Average gap between the delay forecast and the actual arrival time.','pf.ont':'Agent-planned trips on time','pf.ont.d':'Delivered shipments planned by the agents that arrived by the promised time.',
+'pf.note':'Outcomes come from this simulation run. Response times and tool timeouts are simulated.','pf.c.ag':'Agent','pf.c.steps':'Steps','pf.c.ok':'Success','pf.c.err':'Errors','pf.c.esc':'To human','pf.c.lat':'Avg time',
+'iss.tool':'Tool call timed out','iss.fleet':'No free truck of the right type','iss.doc':'Hazmat permit missing','iss.dl':'Plan misses the deadline','iss.rej':'Proposal rejected by dispatcher',
+'res.retry':'retried once, succeeded','res.wait':'will try again in 30 min','res.fail':'gave up after 4 tries','res.doc':'requested from shipper and verified','res.human':'escalated to the dispatcher','res.rej':'recorded as a human override',
+'find':'Search','find.ph':'Search trucks, shipments, hubs or actions','find.none':'No matches','pal.tab':'Go to {x}','pal.hub':'Hub','pal.truck':'Truck','pal.ship':'Shipment','pal.act':'Action','pal.theme':'Switch light / dark','pal.lang':'Switch language','pal.focus':'Toggle map focus','pal.help':'Help and shortcuts',
+'toast.q':'Waiting for your approval: {n}','toast.review':'Review','toast.show':'Show','toast.inc':'Incident: {what}','toast.ok':'{id} delivered on time at {to}','toast.late':'{id} delivered {n} min late at {to}','toast.ff':'Fast-forwarding to {tm}',
+'ff.hint':'Click the chart to fast-forward to that time.','follow':'Follow on map','following':'Following · stop','inc.left':'{n} min left','edit':'Edit text','approve.all':'Approve all','feed.only':'{a} only',
+'help.title':'How to use this twin','help.1':'Click any truck to see its shipment, ETA and why its route was chosen.','help.2':'Use the what-if buttons on the map to inject an incident and watch the agents react.','help.3':'Open Dispatch to approve plans and customer notices. You can edit a notice before it is sent.','help.4':'Open Slot Planner to find the best departure time for a trip, then book it.','help.5':'Click a log entry to jump to its truck. Click an agent to filter the log. Click the forecast chart to jump ahead in time.',
+'help.keys':'Keyboard shortcuts','key.search':'Search','key.pause':'Pause / resume','key.tabs':'Switch view','key.focus':'Map focus','key.theme':'Light / dark','key.lang':'Language','key.esc':'Close / deselect','key.help':'This help','help.close':'Got it',
+'offline':'The map library could not load. Connect to the internet and reload this page.',
+'nf.title':'Notifications',
+'risk.low':'low',
+'risk.medium':'medium',
+'risk.high':'high',
+'risk.lbl':'Route risk',
+'risk.inc':'incident on {cor}',
+'risk.mem':'recurring slowdown on {cor}',
+'risk.heavy':'heavy traffic ({n}% load)',
+'risk.urban':'{n} km of urban roads with hazmat',
+'risk.wait':'truck-ban wait {n} min',
+'risk.none':'no risk factors on this route',
+'route.safe':'Chose the lower-risk route for {id}: risk {r} instead of {f}, {n} min longer.',
+'sr.c.risk':'Risk',
+'pri.normal':'Normal',
+'pri.express':'Express',
+'pri.critical':'Critical',
+'scen.crit':'Critical order',
+'o.crit':'Critical',
+'o.iss.crit':'Critical: always needs your approval',
+'sel.pri':'Priority',
+'brain.label':'Decisions by','os.qpos':'Queued (#{n})','st.queued':'waiting for SilkRunner','st.srplan':'SilkRunner deciding','st.blocked':'blocked by SilkRunner',
+'brain.silk':'SilkRunner',
+'brain.local':'Local rules',
+'brain.off':'Set SILKRUNNER_PLAN_FLOW_ID in Vercel to let SilkRunner decide',
+'os.queued':'Waiting for SilkRunner',
+'os.srplan':'SilkRunner deciding',
+'os.blocked':'Blocked by SilkRunner',
+'sr.title':'SilkRunner cycle',
+'sr.idle':'No cycle running. {n} orders are queued for the next one.',
+'sr.scope':'{r} new orders and {k} delayed shipments sent to SAER Planning.',
+'sr.st.start':'sending',
+'sr.st.run':'agents working',
+'sr.st.wait':'waiting for your approval',
+'sr.st.resume':'finishing',
+'sr.ready':'Plan ready: review it in Dispatch',
+'sr.review':'Review',
+'sr.back':'Send back',
+'sr.cancel':'Cancel run',
+'sr.noteph':'What should SilkRunner change? (needed to send back)',
+'sr.ctx':'SilkRunner did not return a readable plan in this review. Its message:',
+'sr.local':'Approve and apply',
+'sr.discard':'Discard',
+'sr.c.req':'Order',
+'sr.c.dec':'Decision',
+'sr.c.time':'Depart → arrive',
+'sr.c.m':'Margin',
+'sr.assignd':'assign {truck}',
+'sr.blockd':'block',
+'sr.c.ship':'Shipment',
+'sr.c.act':'Action',
+'sr.rerd':'reroute, −{n} min',
+'sr.notd':'notify customer',
+'sr.notices':'{n} customer notices drafted (Arabic and English).',
+'sr.start':'Cycle {n}: sent {r} orders and {k} delayed shipments to SAER Planning. Simulation paused while it decides.',
+'sr.wait':'Cycle {n}: plan ready, waiting for the dispatcher.',
+'sr.assign':'{id}: {truck}, depart {dep}, arrive {arr} (option {opt}).',
+'sr.block':'{id} blocked by SilkRunner: {why}.',
+'sr.rer':'{id} rerouted by SilkRunner, saves {n} min.',
+'sr.notify':'Notice for {id} approved and sent.',
+'sr.done':'Cycle {n} applied after {s} s. Simulation resumes.',
+'sr.fail':'Cycle {n} stopped: {why}. Its orders go back to the queue.',
+'sr.guard':'Ignored a SilkRunner choice for {id}: {why}.',
+'sr.auto':'Auto mode: no escalations in cycle {n}, approved automatically.',
+'sr.sentback':'Dispatcher sent cycle {n} back: {note}',
+'sr.approved':'Dispatcher approved cycle {n}.',
+'sr.nocfg':'SilkRunner planning is not configured, so decisions use local rules.',
+'nf.srstart':'SilkRunner cycle {n} started: {r} orders, {k} delays.',
+'nf.srwait':'SilkRunner cycle {n} needs your approval.',
+'nf.srdone':'SilkRunner cycle {n} applied.',
+'nf.srfail':'SilkRunner cycle {n} stopped: {why}.',
+'tab.orders':'Orders',
+'p.orders':'Orders and issues',
+'p.orders.s':'Synthetic orders, live',
+'run.start':'Start',
+'run.stop':'Stop',
+'run.reset':'Reset',
+'run.title':'Simulation stopped',
+'run.hint':'Press Start. Synthetic orders arrive, the agents plan them, trucks deliver them to the customer site, and you are notified when something goes wrong.',
+'o.total':'Orders',
+'o.moving':'In progress',
+'o.wait':'Awaiting approval',
+'o.issue':'With issues',
+'o.done':'Delivered',
+'o.all':'All',
+'o.empty':'No orders here yet. Press Start.',
+'o.eta':'ETA {eta}, promised {prom}',
+'o.deliv':'Delivered {tm}, promised {prom}',
+'o.dl':'Deliver by {dl}',
+'o.iss.delay':'Delay on {cor}',
+'o.iss.rer':'rerouted, saved {n} min',
+'o.iss.guard':'Hazmat or thin margin: needs your approval',
+'os.proc':'Agents planning',
+'os.wait':'Awaiting approval',
+'os.retry':'Waiting for a truck',
+'os.fail':'No truck found',
+'os.rej':'Rejected',
+'os.exp':'Plan expired',
+'os.sched':'Departs {tm}',
+'os.pick':'Going to pickup',
+'os.hold':'Held: truck ban',
+'os.late':'Delayed {n} min',
+'os.transit':'In transit',
+'os.lm':'Out for delivery',
+'os.done':'Delivered on time',
+'os.donelate':'Delivered {n} min late',
+'chat.open':'Ask SAER',
+'chat.title':'SAER assistant',
+'chat.sub':'SilkRunner agent',
+'chat.send':'Send',
+'chat.ph':'Ask about orders, delays or trucks',
+'chat.note':'Each question sends the simulator’s live state to the SAER chat agent on SilkRunner. It only answers; approvals stay with you.',
+'chat.empty':'Ask anything about the live simulation.',
+'chat.q1':'Which orders are late, and why?',
+'chat.q2':'What is waiting for my approval?',
+'chat.q3':'Summarise what happened in the last hour.',
+'chat.wait':'Sending the live state to SilkRunner…',
+'chat.step':'Working: {s}',
+'chat.timeout':'Still working…',
+'chat.nocfg':'The chat backend is not set up. Add SILKRUNNER_API_KEY and SILKRUNNER_CHAT_FLOW_ID in the Vercel project settings.',
+'chat.offline':'The chat needs the Vercel backend. Open the deployed site, or run "vercel dev" in this folder.',
+'chat.code':'This site needs an access code: add ?code=YOUR_CODE to the address.',
+'chat.busy':'SilkRunner is rate-limiting. Try again in a minute.',
+'chat.err':'Something went wrong ({s}).',
+'chat.empty2':'No answer came back.','nf.empty':'Nothing yet. Events on customer shipments appear here.','nf.clear':'Mark all read','nf.show':'Show',
+'nf.new':'New request {id} from {cust} via {ch}: {from} → {to}, deliver by {dl}.',
+'nf.pick':'{id} picked up at {from} by {truck}. Heading to {site}.',
+'nf.delay':'{id} for {cust} is now forecast {n} min late. Cause: {cor}.',
+'nf.reroute':'{id} rerouted {via}, saves {n} min.',
+'nf.lm':'{id} reached {hub}. Out for delivery to {site}, {km} km to go.',
+'nf.ok':'{id} delivered to {site} at {tm}, on time.',
+'nf.late':'{id} delivered to {site} at {tm}, {n} min late.',
+'nf.inc':'Incident: {what}. {n} shipments exposed.',
+'nf.exp':'Plan for {id} expired after 2 hours without approval. Truck {truck} released.',
+'nf.replan':'{id} approved late. Re-planned from now: arrival {arr}, deadline {dl}.',
+'site':'{cust} site, {hub}','sel.site':'Drop-off','sel.left':'Distance left','sel.lm':'Last mile to customer site',
+'st.exp':'plan expired','orch.expire':'Plan for {id} expired without approval. Truck released back to the pool.','orch.replan':'Approval came late. Re-planned {id} from now: arrival {arr}, deadline {dl}.'
+},ar:{
+'brand.sub':'منظومة الشارقة للخدمات اللوجستية الذكية','tab.lead':'القيادة','tab.disp':'غرفة التوزيع','tab.plan':'مخطط المواعيد','tab.agents':'الوكلاء','badge.sim':'بيانات محاكاة',
+'ctl.auto':'الاستقلالية','auto.1':'استشاري','auto.2':'بموافقة','auto.3':'ذاتي','ctl.speed':'السرعة','left.title':'فريق الوكلاء','left.feed':'التفكير والإجراءات المباشرة','live':'مباشر',
+'scen.title':'التوأم الرقمي · ماذا لو','scen.crash':'حادث: الصناعية ⇄ سيف','scen.fog':'ضباب على طرق الساحل الشرقي','scen.port':'ازدحام بوابة ميناء خالد','scen.surge':'ارتفاع مفاجئ في الطلب','scen.clear':'إزالة الحوادث',
+'lg.free':'انسيابي','lg.busy':'مزدحم قليلاً','lg.heavy':'كثيف','lg.jam':'مختنق','lg.ban':'حظر شاحنات','lg.ok':'في الموعد','lg.late':'متأخرة','lg.hold':'متوقفة مؤقتاً','lg.pick':'إلى التحميل','lg.idle':'متاحة / مجدولة',
+'k.active':'شاحنات متحركة','k.ontime':'الالتزام بالموعد','k.load':'حمل الشبكة','k.agent':'إجراءات الوكلاء','k.of':'من',
+'p.lead':'لوحة القيادة','p.lead.s':'على مستوى الإمارة، مباشر','p.disp':'مكتب التوزيع','p.disp.s':'الإنسان في دائرة القرار','p.plan':'مخطط المواعيد','p.plan.s':'لشركات التوصيل','p.agents':'نظام الوكلاء','p.agents.s':'كيف يعمل',
+'lead.kpi':'اليوم حتى الآن','lk.deliv':'عمليات توصيل مكتملة','lk.delay':'متوسط تأخير الشاحنات المتأخرة','lk.saved':'ساعات شاحنات وفّرها الوكلاء','lk.co2':'انبعاثات تم تجنبها (تقدير)','lk.notice':'إشعارات أُرسلت للعملاء','lk.autoshare':'قرارات اتُّخذت ذاتياً',
+'lead.fc':'حمل الشبكة · توقعات 24 ساعة','lead.fc.ban':'فترة حظر الشاحنات','lead.fc.now':'الآن','lead.cor':'أكثر المحاور ازدحاماً الآن','lead.hub':'الموانئ والمناطق الحرة','lead.hub.in':'قادمة','lead.hub.at':'في الموقع','lead.ins':'وكيل الرؤى','min':'د','kg':'كجم','h':'س','t':'طن','km':'كم',
+'ins.hot':'نقطة ساخنة: {cor}|الحمل {load}% وعليه {n} شاحنات. مخطط المسارات يوجّه الرحلات الجديدة بعيداً عنه.',
+'ins.shift':'انقل الانطلاق إلى {tm}|الرحلات التي تنطلق حينها أسرع بنحو {save}% من الانطلاق الآن. محسّن المواعيد يوصي الشركات بهذه النافذة.',
+'ins.peak':'ذروة تتشكل عند {tm}|سيتجاوز حمل الشبكة 50%. انطلق قبلها أو انتظر حتى تنحسر.',
+'ins.port':'{hub} هي البوابة الأكثر ازدحاماً|{n} شاحنات قادمة. يُنصح بفتح مسار بوابة إضافي أو مواعيد محجوزة مسبقاً.',
+'ins.east':'محور الساحل الشرقي: {dur} د|من المناطق الصناعية إلى ميناء خورفكان الآن، مقابل {base} د في الانسياب الحر.',
+'ins.value':'أثر الوكلاء اليوم|تم توفير {min} دقيقة شاحنة، وتجنب نحو {co2} كجم من الانبعاثات، و{auto}% من القرارات دون تدخل بشري.',
+'ins.ban':'حظر الشاحنات سارٍ حتى {tm}|{n} شاحنات متوقفة خارج المحاور الحضرية. الوكلاء يخططون حول فترة الحظر تلقائياً.',
+'disp.q':'بانتظار موافقتك','disp.q.empty':'لا شيء بالانتظار. سيطلب الوكلاء موافقتك عند الحاجة.','disp.in':'الطلبات الواردة','disp.new':'+ محاكاة طلب','disp.act':'شحنات العملاء على الطريق','disp.act.empty':'لا توجد شحنات عملاء بعد.',
+'q.plan':'خطة إرسال','q.notice':'إشعار تأخير','q.reroute':'تغيير المسار','approve':'موافقة','reject':'رفض','send':'موافقة وإرسال','focus':'عرض','by':'قبل','via':'عبر','deadline':'الموعد النهائي','margin':'الهامش',
+'st.proc':'الوكلاء يعملون','st.wait':'تحتاج موافقة','st.disp':'تم الإرسال','st.rej':'مرفوض','st.retry':'بانتظار مركبة','st.fail':'لا توجد مركبة',
+'stage.1':'استقبال','stage.2':'قواعد','stage.3':'أسطول','stage.4':'مسار','stage.5':'موعد','stage.6':'تحقق','stage.7':'إشعار',
+'raw':'نحتاج نقل {w} طن من {cargo} من {from} إلى {to}، والتسليم قبل {dl}.',
+'plan.sum':'{truck} · انطلاق {dep} · وصول {arr} · {km} كم',
+'plan.from':'التحميل','plan.to':'التسليم','plan.cargo':'الحمولة','plan.w':'الوزن (طن)','plan.dl':'التسليم خلال','plan.scan':'اطلب من الوكلاء أفضل مواعيد الانطلاق','plan.any':'مرن (24 ساعة)','plan.hours':'{n} ساعات',
+'plan.chart':'زمن الرحلة حسب موعد الانطلاق · 24 ساعة قادمة','plan.top':'المواعيد الموصى بها','plan.dep':'الانطلاق','plan.arr':'الوصول','plan.dur':'الرحلة','plan.risk':'خطر التأخير','plan.co2':'الانبعاثات','plan.save':'أسرع بـ {n} د من الانطلاق الآن','plan.same':'مماثل للانطلاق الآن',
+'plan.book':'احجز هذا الموعد','plan.booked':'تم الحجز. شاحنتك تظهر على الخريطة وسيراقبها الوكلاء.','plan.hint':'الأخضر = أفضل المواعيد · البنفسجي = انتظار فترة الحظر · الداكن = يتجاوز الموعد النهائي. انقر أي عمود.','plan.wait':'يشمل {n} د انتظار لفترة الحظر',
+'risk.lo':'منخفض','risk.md':'متوسط','risk.hi':'مرتفع','direct':'مباشر',
+'ag.graph':'التنسيق','ag.lvl':'مستويات الاستقلالية','ag.l1':'الوكلاء يوصون. الإنسان يوافق على كل تغيير مسار وخطة وإشعار.','ag.l2':'الوكلاء يوصون ويصيغون. الإنسان يوافق على خطط الإرسال وإشعارات العملاء. تغيير المسار لتفادي التأخير يُطبَّق تلقائياً.','ag.l3':'الوكلاء ينفذون كامل العملية ضمن الضوابط. الإنسان يعالج الاستثناءات فقط.',
+'ag.guard':'الضوابط','ag.g1':'المواد الخطرة تحتاج دائماً موافقة بشرية.','ag.g2':'التأخير فوق 45 دقيقة يُصعَّد إلى المرحّل.','ag.g3':'الخطط التي هامشها أقل من 20 دقيقة لا تُرسل ذاتياً.','ag.g4':'كل إجراء يُسجَّل في سجل التدقيق مع استدعاء الأداة.',
+'ag.stats':'النشاط','ag.tool':'استدعاءات الأدوات','ag.msg':'خطوات الوكلاء','ag.hum':'موافقات بشرية','ag.aut':'قرارات ذاتية','ag.mem':'الذاكرة المشتركة','ag.mem.empty':'لم يُتعلَّم شيء بعد. تظهر الأنماط بعد تكرار التأخير.','ag.mem.row':'{cor}: تباطؤ متكرر، رُصد {n} مرات. يُستخدم كعقوبة في التوجيه.','ag.team':'الفريق',
+'sel.ship':'الشحنة','sel.cust':'العميل','sel.cargo':'الحمولة','sel.route':'المسار','sel.status':'الحالة','sel.eta':'الوصول المتوقع','sel.prom':'الموعد المتفق','sel.carrier':'الناقل','sel.why':'لماذا هذا المسار','sel.load':'الحمل','sel.idle':'متاحة في {n}','sel.sched':'مجدولة، تنطلق {tm}',
+'s.ok':'في الموعد','s.late':'متأخرة {n} د','s.hold':'متوقفة (حظر)','s.pick':'متجهة للتحميل','s.idle':'متاحة','s.sched':'مجدولة','you':'حجزك','own':'أسطولك',
+'inc.crash':'حادث على محور {cor}','inc.fog':'ضباب على طرق الساحل الشرقي','inc.port':'ازدحام عند بوابة ميناء خالد',
+'orch.new':'طلب جديد {id} عبر {ch} من {cust}. الخطة: استقبال ← قواعد ← أسطول ← مسار ← موعد ← إشعار.',
+'intake.parsed':'تم الاستخراج: {w} طن {cargo}، {from} ← {to}، التسليم قبل {dl}.','intake.assume':'جهة اتصال التحميل ناقصة. تم جلبها من ملف العميل في الذاكرة.',
+'comp.ok':'نجحت الفحوص: الوزن، فئة الحمولة، أوقات الدخول.','comp.gate':'محطة ميناء / منطقة حرة. تم حجز تصريح البوابة مسبقاً.','comp.hazmiss':'تصريح المواد الخطرة غير موجود. جارٍ طلبه من الشاحن.','comp.hazok':'تم استلام التصريح والتحقق منه. نتابع.','comp.ban':'تنبيه: حظر الشاحنات على المحاور الحضرية حتى {tm}.',
+'fleet.pick':'تم اختيار {truck} ({type}، {cap} طن)، على بعد {dh} د من التحميل. تم تقييم {n} مرشحين.','fleet.none':'لا توجد {type} متاحة الآن. إعادة المحاولة بعد 30 دقيقة.',
+'route.plan':'أفضل مسار: {km} كم، {via}. البديل أبطأ بـ {alt} د.','route.plan1':'أفضل مسار: {km} كم، {via}.',
+'slot.pick':'أفضل انطلاق {dep} ← وصول {arr} ({dur} د). الانطلاق الآن يستغرق {dur0} د.','slot.now':'الانطلاق الآن ← وصول {arr} ({dur} د). لا نافذة أفضل قبل الموعد النهائي.',
+'orch.verify':'فحص الخطة: الوصول {arr} مقابل الموعد {dl}. الهامش {m} د','orch.verifybad':'فحص الخطة: الوصول {arr} يتجاوز الموعد {dl} بـ {m} د. تنبيه المرحّل.',
+'comms.confirm':'تمت صياغة تأكيد الحجز لـ {cust} (عربي + إنجليزي).','orch.await':'أُرسلت إلى المرحّل للموافقة.','orch.auto':'ضمن الضوابط. تم الإرسال ذاتياً.',
+'human.approve':'وافق المرحّل على {id}.','human.reject':'رفض المرحّل {id}.','human.book':'حجز الناقل موعد {dep}، {from} ← {to}.',
+'sent.inc':'حادث: {what}. {n} شحنات معرّضة.','sent.clear':'انتهى الحادث: {what}. تم تحديث التوقعات.','sent.delay':'{ship} متوقع تأخرها {slip} د (محور {cor} بحمل {load}%).','sent.recov':'{ship} عادت إلى الجدول. لا حاجة لإشعار.',
+'route.re':'وُجد مسار بديل لـ {ship}، {via}: يوفر {save} د.','route.nore':'لا يوجد مسار أسرع لـ {ship}. الإبقاء على المسار الحالي.','route.applied':'تم تطبيق المسار البديل على {ship}.','route.ask':'تغيير مسار {ship} يحتاج موافقة (الوضع الاستشاري).',
+'comms.delay':'تمت صياغة إشعار تأخير لـ {cust}: الوصول الجديد {eta}.','comms.sent':'تم إرسال الإشعار إلى {cust}.','guard.esc':'ضابط: تأخير طويل أو مواد خطرة. مطلوب موافقة بشرية.','guard.plan':'ضابط: مواد خطرة أو هامش ضيق. مطلوب موافقة بشرية.',
+'ins.pub':'تم نشر {n} رؤى للقيادة.','slot.scan':'تم فحص {n} موعداً {from} ← {to}. الأفضل {dep} ({dur} د)، الأسوأ {wdep} ({wdur} د).','mem.learn':'تحديث الذاكرة: تباطؤ متكرر على {cor}.',
+'n.confirm':'عزيزنا {cust}، تم تأكيد الشحنة {id} ({w} طن {cargo}). التحميل {dep} من {from}، والوصول المتوقع {arr} إلى {to}. الشاحنة {truck}.',
+'n.delay':'عزيزنا {cust}، الشحنة {id} متأخرة بسبب الازدحام على محور {cor}. الوصول المتوقع الجديد {eta} (كان {old}). نعتذر ونتابعها عن قرب.',
+'n.reroute':'تحويل {ship} إلى المسار الأسرع، {via}. يوفر نحو {save} د.',
+'pf.title':'أداء الوكلاء','pf.by':'حسب الوكيل','pf.iss':'أحدث المشكلات وكيف عولجت','pf.iss.empty':'لا توجد مشكلات حتى الآن.',
+'pf.task':'طلبات خُطط لها بنجاح','pf.task.d':'طلبات الشحن التي انتهت بخطة مُرسلة من إجمالي الطلبات المنتهية (الفاشلة والمرفوضة تُحسب ضدها).',
+'pf.step':'نسبة نجاح الخطوات','pf.step.d':'خطوات الوكلاء التي اكتملت من المحاولة الأولى.','pf.err':'نسبة الأخطاء','pf.err.d':'الخطوات التي فشلت في المحاولة الأولى: انتهاء مهلة الأدوات، مستندات ناقصة، عدم توفر شاحنة، خطط تتجاوز الموعد النهائي.',
+'pf.rec':'أخطاء عولجت دون تدخل بشري','pf.rec.d':'أخطاء أصلحها الوكلاء بأنفسهم بإعادة المحاولة أو طلب مستند أو انتظار شاحنة.',
+'pf.acc':'قبول المرحّل','pf.acc.d':'مقترحات الوكلاء التي وافق عليها المرحّل من إجمالي المقترحات التي بُتّ فيها.','pf.edit':'إشعارات عُدّلت قبل الإرسال','pf.edit.d':'العناصر الموافق عليها التي غيّر المرحّل نصها أولاً.',
+'pf.eta':'خطأ توقع وقت الوصول','pf.eta.d':'متوسط الفرق بين توقع التأخير ووقت الوصول الفعلي.','pf.ont':'رحلات خطط لها الوكلاء ووصلت في الموعد','pf.ont.d':'الشحنات المسلّمة التي خطط لها الوكلاء ووصلت في الوقت الموعود.',
+'pf.note':'النتائج من هذه المحاكاة. أزمنة الاستجابة وانتهاء مهلة الأدوات محاكاة.','pf.c.ag':'الوكيل','pf.c.steps':'خطوات','pf.c.ok':'نجاح','pf.c.err':'أخطاء','pf.c.esc':'إلى البشر','pf.c.lat':'متوسط الزمن',
+'iss.tool':'انتهت مهلة استدعاء الأداة','iss.fleet':'لا توجد شاحنة متاحة من النوع المطلوب','iss.doc':'تصريح المواد الخطرة ناقص','iss.dl':'الخطة تتجاوز الموعد النهائي','iss.rej':'رفض المرحّل المقترح',
+'res.retry':'أُعيدت المحاولة مرة ونجحت','res.wait':'ستُعاد المحاولة بعد 30 دقيقة','res.fail':'توقف بعد 4 محاولات','res.doc':'طُلب من الشاحن وتم التحقق منه','res.human':'أُحيلت إلى المرحّل','res.rej':'سُجلت كتجاوز بشري',
+'find':'بحث','find.ph':'ابحث عن شاحنة أو شحنة أو مركز أو إجراء','find.none':'لا توجد نتائج','pal.tab':'انتقل إلى {x}','pal.hub':'مركز','pal.truck':'شاحنة','pal.ship':'شحنة','pal.act':'إجراء','pal.theme':'تبديل الوضع الفاتح / الداكن','pal.lang':'تغيير اللغة','pal.focus':'تكبير الخريطة','pal.help':'المساعدة والاختصارات',
+'toast.q':'بانتظار موافقتك: {n}','toast.review':'مراجعة','toast.show':'عرض','toast.inc':'حادث: {what}','toast.ok':'تم تسليم {id} في الموعد إلى {to}','toast.late':'تم تسليم {id} متأخرة {n} د إلى {to}','toast.ff':'تقديم الوقت إلى {tm}',
+'ff.hint':'انقر على المخطط للانتقال السريع إلى ذلك الوقت.','follow':'تتبّع على الخريطة','following':'جارٍ التتبع · إيقاف','inc.left':'باقٍ {n} د','edit':'تعديل النص','approve.all':'الموافقة على الكل','feed.only':'{a} فقط',
+'help.title':'كيف تستخدم هذا التوأم','help.1':'انقر على أي شاحنة لعرض شحنتها ووقت وصولها وسبب اختيار مسارها.','help.2':'استخدم أزرار «ماذا لو» على الخريطة لإحداث حادث ومشاهدة تفاعل الوكلاء.','help.3':'افتح غرفة التوزيع للموافقة على الخطط وإشعارات العملاء. يمكنك تعديل الإشعار قبل إرساله.','help.4':'افتح مخطط المواعيد لإيجاد أفضل وقت انطلاق للرحلة ثم احجزه.','help.5':'انقر على سطر في السجل للانتقال إلى شاحنته. انقر على وكيل لتصفية السجل. انقر على مخطط التوقعات للانتقال إلى وقت لاحق.',
+'help.keys':'اختصارات لوحة المفاتيح','key.search':'بحث','key.pause':'إيقاف / متابعة','key.tabs':'تبديل العرض','key.focus':'تكبير الخريطة','key.theme':'فاتح / داكن','key.lang':'اللغة','key.esc':'إغلاق / إلغاء التحديد','key.help':'هذه المساعدة','help.close':'فهمت',
+'offline':'تعذر تحميل مكتبة الخريطة. اتصل بالإنترنت ثم أعد تحميل الصفحة.',
+'nf.title':'الإشعارات',
+'risk.low':'منخفض',
+'risk.medium':'متوسط',
+'risk.high':'مرتفع',
+'risk.lbl':'خطورة المسار',
+'risk.inc':'حادث على محور {cor}',
+'risk.mem':'تباطؤ متكرر على محور {cor}',
+'risk.heavy':'ازدحام كثيف ({n}% حمل)',
+'risk.urban':'{n} كم طرق حضرية مع مواد خطرة',
+'risk.wait':'انتظار حظر الشاحنات {n} د',
+'risk.none':'لا عوامل خطورة على هذا المسار',
+'route.safe':'اختير المسار الأقل خطورة للطلب {id}: خطورة {r} بدلاً من {f}، أطول بـ {n} د.',
+'sr.c.risk':'الخطورة',
+'pri.normal':'عادي',
+'pri.express':'مستعجل',
+'pri.critical':'حرج',
+'scen.crit':'طلب حرج',
+'o.crit':'حرجة',
+'o.iss.crit':'حرج: يحتاج موافقتك دائماً',
+'sel.pri':'الأولوية',
+'brain.label':'القرارات من','os.qpos':'في الانتظار (#{n})','st.queued':'بانتظار SilkRunner','st.srplan':'SilkRunner يقرر','st.blocked':'أوقفه SilkRunner',
+'brain.silk':'SilkRunner',
+'brain.local':'قواعد محلية',
+'brain.off':'أضف SILKRUNNER_PLAN_FLOW_ID في Vercel ليقرر SilkRunner',
+'os.queued':'بانتظار SilkRunner',
+'os.srplan':'SilkRunner يقرر',
+'os.blocked':'أوقفه SilkRunner',
+'sr.title':'دورة SilkRunner',
+'sr.idle':'لا توجد دورة جارية. {n} طلبات بانتظار الدورة التالية.',
+'sr.scope':'أُرسل {r} طلبات جديدة و{k} شحنات متأخرة إلى مسار تخطيط سائر.',
+'sr.st.start':'جارٍ الإرسال',
+'sr.st.run':'الوكلاء يعملون',
+'sr.st.wait':'بانتظار موافقتك',
+'sr.st.resume':'جارٍ الإنهاء',
+'sr.ready':'الخطة جاهزة: راجعها في غرفة التوزيع',
+'sr.review':'مراجعة',
+'sr.back':'إعادة للتعديل',
+'sr.cancel':'إلغاء التشغيل',
+'sr.noteph':'ما الذي يجب أن يغيّره SilkRunner؟ (مطلوب للإعادة)',
+'sr.ctx':'لم يُرجع SilkRunner خطة مقروءة في هذه المراجعة. رسالته:',
+'sr.local':'موافقة وتطبيق',
+'sr.discard':'تجاهل',
+'sr.c.req':'الطلب',
+'sr.c.dec':'القرار',
+'sr.c.time':'الانطلاق ← الوصول',
+'sr.c.m':'الهامش',
+'sr.assignd':'إسناد {truck}',
+'sr.blockd':'إيقاف',
+'sr.c.ship':'الشحنة',
+'sr.c.act':'الإجراء',
+'sr.rerd':'تحويل المسار، −{n} د',
+'sr.notd':'إبلاغ العميل',
+'sr.notices':'تمت صياغة {n} إشعارات للعملاء (عربي وإنجليزي).',
+'sr.start':'الدورة {n}: أُرسل {r} طلبات و{k} شحنات متأخرة إلى تخطيط سائر. المحاكاة متوقفة حتى يقرر.',
+'sr.wait':'الدورة {n}: الخطة جاهزة وبانتظار المرحّل.',
+'sr.assign':'{id}: {truck}، انطلاق {dep}، وصول {arr} (الخيار {opt}).',
+'sr.block':'أوقف SilkRunner الطلب {id}: {why}.',
+'sr.rer':'حوّل SilkRunner مسار {id}، يوفر {n} د.',
+'sr.notify':'تمت الموافقة على إشعار {id} وإرساله.',
+'sr.done':'طُبقت الدورة {n} بعد {s} ث. تستأنف المحاكاة.',
+'sr.fail':'توقفت الدورة {n}: {why}. تعود طلباتها إلى الانتظار.',
+'sr.guard':'تم تجاهل اختيار SilkRunner للطلب {id}: {why}.',
+'sr.auto':'الوضع الذاتي: لا تصعيد في الدورة {n}، تمت الموافقة تلقائياً.',
+'sr.sentback':'أعاد المرحّل الدورة {n}: {note}',
+'sr.approved':'وافق المرحّل على الدورة {n}.',
+'sr.nocfg':'تخطيط SilkRunner غير مُعدّ، لذا تُتخذ القرارات بالقواعد المحلية.',
+'nf.srstart':'بدأت دورة SilkRunner رقم {n}: {r} طلبات، {k} تأخيرات.',
+'nf.srwait':'دورة SilkRunner رقم {n} تحتاج موافقتك.',
+'nf.srdone':'طُبقت دورة SilkRunner رقم {n}.',
+'nf.srfail':'توقفت دورة SilkRunner رقم {n}: {why}.',
+'tab.orders':'الطلبات',
+'p.orders':'الطلبات والمشكلات',
+'p.orders.s':'طلبات محاكاة، مباشر',
+'run.start':'تشغيل',
+'run.stop':'إيقاف',
+'run.reset':'إعادة ضبط',
+'run.title':'المحاكاة متوقفة',
+'run.hint':'اضغط تشغيل. تصل طلبات محاكاة، يخطط لها الوكلاء، وتوصلها الشاحنات إلى موقع العميل، ويصلك إشعار عند حدوث أي مشكلة.',
+'o.total':'الطلبات',
+'o.moving':'قيد التنفيذ',
+'o.wait':'بانتظار الموافقة',
+'o.issue':'بها مشكلات',
+'o.done':'تم التسليم',
+'o.all':'الكل',
+'o.empty':'لا توجد طلبات هنا بعد. اضغط تشغيل.',
+'o.eta':'الوصول المتوقع {eta}، الموعد {prom}',
+'o.deliv':'سُلّمت {tm}، الموعد {prom}',
+'o.dl':'التسليم قبل {dl}',
+'o.iss.delay':'تأخير على محور {cor}',
+'o.iss.rer':'تم تحويل المسار، وفّر {n} د',
+'o.iss.guard':'مواد خطرة أو هامش ضيق: يحتاج موافقتك',
+'os.proc':'الوكلاء يخططون',
+'os.wait':'بانتظار الموافقة',
+'os.retry':'بانتظار شاحنة',
+'os.fail':'لا توجد شاحنة',
+'os.rej':'مرفوض',
+'os.exp':'انتهت الخطة',
+'os.sched':'تنطلق {tm}',
+'os.pick':'متجهة للتحميل',
+'os.hold':'متوقفة: حظر الشاحنات',
+'os.late':'متأخرة {n} د',
+'os.transit':'في الطريق',
+'os.lm':'خرجت للتسليم',
+'os.done':'سُلّمت في الموعد',
+'os.donelate':'سُلّمت متأخرة {n} د',
+'chat.open':'اسأل سائر',
+'chat.title':'مساعد سائر',
+'chat.sub':'وكيل SilkRunner',
+'chat.send':'إرسال',
+'chat.ph':'اسأل عن الطلبات أو التأخير أو الشاحنات',
+'chat.note':'كل سؤال يرسل الحالة الحية للمحاكاة إلى وكيل المحادثة في SilkRunner. يجيب فقط، والموافقات تبقى لك.',
+'chat.empty':'اسأل أي شيء عن المحاكاة الحية.',
+'chat.q1':'ما الطلبات المتأخرة ولماذا؟',
+'chat.q2':'ما الذي ينتظر موافقتي؟',
+'chat.q3':'لخّص ما حدث في الساعة الأخيرة.',
+'chat.wait':'جارٍ إرسال الحالة الحية إلى SilkRunner…',
+'chat.step':'يعمل: {s}',
+'chat.timeout':'ما زال يعمل…',
+'chat.nocfg':'خادم المحادثة غير مُعدّ. أضف SILKRUNNER_API_KEY و SILKRUNNER_CHAT_FLOW_ID في إعدادات مشروع Vercel.',
+'chat.offline':'المحادثة تحتاج خادم Vercel. افتح الموقع المنشور، أو شغّل "vercel dev" في هذا المجلد.',
+'chat.code':'هذا الموقع يحتاج رمز دخول: أضف ?code=الرمز إلى العنوان.',
+'chat.busy':'SilkRunner يحدّ من الطلبات. حاول بعد دقيقة.',
+'chat.err':'حدث خطأ ({s}).',
+'chat.empty2':'لم يصل رد.','nf.empty':'لا شيء بعد. تظهر هنا أحداث شحنات العملاء.','nf.clear':'تعليم الكل كمقروء','nf.show':'عرض',
+'nf.new':'طلب جديد {id} من {cust} عبر {ch}: {from} ← {to}، التسليم قبل {dl}.',
+'nf.pick':'تم تحميل {id} في {from} على الشاحنة {truck}. متجهة إلى {site}.',
+'nf.delay':'{id} لـ {cust} متوقع تأخرها {n} د. السبب: {cor}.',
+'nf.reroute':'تم تحويل مسار {id} {via}، يوفر {n} د.',
+'nf.lm':'وصلت {id} إلى {hub}. خرجت للتسليم إلى {site}، باقٍ {km} كم.',
+'nf.ok':'تم تسليم {id} إلى {site} الساعة {tm}، في الموعد.',
+'nf.late':'تم تسليم {id} إلى {site} الساعة {tm}، متأخرة {n} د.',
+'nf.inc':'حادث: {what}. {n} شحنات معرّضة.',
+'nf.exp':'انتهت صلاحية خطة {id} بعد ساعتين دون موافقة. أُعيدت الشاحنة {truck}.',
+'nf.replan':'تمت الموافقة على {id} متأخرة. أُعيد التخطيط من الآن: الوصول {arr}، الموعد {dl}.',
+'site':'موقع {cust}، {hub}','sel.site':'نقطة التسليم','sel.left':'المسافة المتبقية','sel.lm':'الميل الأخير إلى موقع العميل',
+'st.exp':'انتهت الخطة','orch.expire':'انتهت صلاحية خطة {id} دون موافقة. أُعيدت الشاحنة إلى الأسطول.','orch.replan':'جاءت الموافقة متأخرة. أُعيد تخطيط {id} من الآن: الوصول {arr}، الموعد {dl}.'
+}};
+let LANG='en';try{LANG=localStorage.getItem('masar-lang')==='ar'?'ar':'en'}catch(e){}
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const nm=id=>NODES[id][LANG], sh=id=>NODES[id]['s_'+LANG]||NODES[id][LANG];
+const corName=i=>sh(EDGES[i].a)+' ⇄ '+sh(EDGES[i].b);
+const custName=c=>c<0?t('you'):CUST[c][LANG==='en'?0:1];
+function fp(v){
+  if(v===null||typeof v!=='object') return v;
+  if('n' in v) return sh(v.n); if('N' in v) return nm(v.N); if('c' in v) return custName(v.c); if('e' in v) return corName(v.e);
+  if('ch' in v) return CHAN[v.ch][LANG==='en'?0:1]; if('cg' in v) return CARGO[v.cg][LANG]; if('ty' in v) return TYPES[v.ty][LANG];
+  if('inc' in v) return t('inc.'+v.inc,{cor:{e:v.edge}}); if('via' in v) return v.via.length?t('via')+' '+v.via.map(sh).join(' › '):t('direct');
+  return '';
+}
+function t(k,p){let s=I18N[LANG][k]; if(s===undefined) s=I18N.en[k]; if(s===undefined) return k; return p?s.replace(/\{(\w+)\}/g,(m,x)=>x in p?fp(p[x]):m):s;}
+const fmtT=m=>{m=Math.round(m);m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100);
+/* ============================== SIM CORE ============================== */
+let seed=20261112; const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const S={brain:'local',cyc:null,cycN:0,nextCycle:0,srNote:'',srCfg:false,now:8*60+40,speed:0,prevSpeed:2,started:false,orders:[],of:'all',autonomy:2,trucks:[],incidents:[],trace:[],queue:[],requests:[],timers:[],mem:{},sel:null,tab:'lead',
+  sh:2041,rq:118,qid:1,nextSent:0,nextReq:0,nextIns:0,nextTick5:0,
+  stats:{tool:0,msg:0,human:0,auto:0,savedMin:0,delivered:0,onTime:0,notices:0},nf:[]};
+function decode(str){let i=0,lat=0,lng=0;const out=[];while(i<str.length){for(const k of[0,1]){let b,sft=0,res=0;do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sft;sft+=5}while(b>=32);const d=res&1?~(res>>1):res>>1;if(k)lng+=d;else lat+=d}out.push([lat/1e5,lng/1e5])}return out}
+const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const ADJ={};NODE_IDS.forEach(n=>ADJ[n]=[]);
+EDGES.forEach((e,i)=>{e.i=i;e.pts=decode(e.poly);e.cum=[0];for(let k=1;k<e.pts.length;k++)e.cum.push(e.cum[k-1]+hav(e.pts[k-1],e.pts[k]));e.len=e.cum[e.cum.length-1];e.noise=0;ADJ[e.a].push(e);ADJ[e.b].push(e)});
+function posOn(e,km,rev){let d=Math.max(0,Math.min(1,km/e.km));if(rev)d=1-d;d*=e.len;let k=1;while(k<e.cum.length-1&&e.cum[k]<d)k++;const a=e.pts[k-1],b=e.pts[k],seg=e.cum[k]-e.cum[k-1]||1,f=(d-e.cum[k-1])/seg;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function baseLoad(m){const h=(((m%1440)+1440)%1440)/60;const g=(c,a,s)=>a*Math.exp(-((h-c)**2)/(2*s*s));return Math.min(1,.07+g(7.7,.85,1)+g(13.5,.35,1.1)+g(18.4,.95,1.4))}
+function edgeLoad(e,m,live){let L=baseLoad(m)*(.3+.7*e.u);for(const inc of S.incidents)if(m>=inc.t0&&m<inc.t1&&inc.edges.includes(e.i))L+=inc.sev;if(S.mem[e.i]>=2&&!live)L+=.04;if(live)L+=e.noise;return Math.max(0,Math.min(1.3,L))}
+const tfac=L=>1+.5*L+1.9*L*L;
+function banAt(m){const d=Math.floor(m/1440)*1440,mm=m-d;for(const w of BAN)if(mm>=w[0]&&mm<w[1])return d+w[1];return 0}
+function traverse(e,m,live){let wait=0;if(e.ban){const end=banAt(m);if(end)wait=end-m}const L=edgeLoad(e,m+wait,live);return{wait,tt:e.min*1.2*tfac(L),L}}
+function netLoad(m){let s=0,k=0;for(const e of EDGES){s+=Math.min(1,edgeLoad(e,m))*e.km*(.4+e.u);k+=e.km*(.4+e.u)}return s/k}
+function plan(from,to,t0,avoid){
+  const best={},prev={},done=new Set();NODE_IDS.forEach(n=>best[n]=Infinity);best[from]=t0;
+  for(;;){let u=null;for(const n of NODE_IDS)if(!done.has(n)&&best[n]<Infinity&&(u===null||best[n]<best[u]))u=n;if(u===null||u===to)break;done.add(u);
+    for(const e of ADJ[u]){if(avoid&&avoid.has(e.i))continue;const v=e.a===u?e.b:e.a;if(done.has(v))continue;const r=traverse(e,best[u]);const arr=best[u]+r.wait+r.tt;if(arr<best[v]){best[v]=arr;prev[v]={e,u,wait:r.wait,tt:r.tt,L:r.L}}}}
+  if(best[to]===Infinity)return null;const legs=[];let v=to;while(v!==from){const p=prev[v];legs.unshift({e:p.e,from:p.u,to:v,wait:p.wait,tt:p.tt,L:p.L});v=p.u}
+  return{legs,t0,arr:best[to],dur:best[to]-t0,km:legs.reduce((s,l)=>s+l.e.km,0),wait:legs.reduce((s,l)=>s+l.wait,0),free:legs.reduce((s,l)=>s+l.e.min*1.2,0),maxL:legs.reduce((s,l)=>Math.max(s,l.L),0)};
+}
+const viaOf=legs=>legs.slice(0,-1).map(l=>l.to);
+const sig=legs=>legs.map(l=>l.e.i).join(',');
+/* ---- customer drop-off sites and last-mile legs ---- */
+const BEAR={PK:120,CITY:110,HM:130,IND:150,MUW:160,SAIF:90,SAJ:180,DHD:200,MLH:180,MDM:200,KFK:250,KLB:270,DBA:230};
+let LMI=1000;
+function mkSite(hub){const n=NODES[hub].ll,br=(BEAR[hub]+(rnd()-.5)*80)*Math.PI/180,d=2.5+rnd()*3.5;return[+(n[0]+d/111*Math.cos(br)).toFixed(4),+(n[1]+d/(111*Math.cos(n[0]*Math.PI/180))*Math.sin(br)).toFixed(4)]}
+function mkLm(hub,ll){const n=NODES[hub].ll,mid=[n[0]+(ll[0]-n[0])*.5+(ll[1]-n[1])*.15,n[1]+(ll[1]-n[1])*.5-(ll[0]-n[0])*.15];const pts=[n,mid,ll],cum=[0];for(let k=1;k<3;k++)cum.push(cum[k-1]+hav(pts[k-1],pts[k]));const len=cum[2],km=Math.round(len*12)/10;
+  return{lm:1,a:hub,b:hub,i:LMI++,pts,cum,len,km,min:Math.max(5,km*2.2),u:.9,ban:0,noise:0}}
+const lmLeg=lm=>({e:lm,from:lm.a,to:lm.a,wait:0,tt:0});
+function lmAdd(p,lm){if(!p||!lm)return p;const tt=lm.min*1.2*tfac(edgeLoad(lm,p.arr));p.arr+=tt;p.dur+=tt;p.km+=lm.km;return p}
+const planTo=(from,req,t0,avoid)=>lmAdd(plan(from,req.to,t0,avoid),req.lm);
+const siteName=s=>t('site',{cust:{c:s.cust},hub:{n:s.to}});
+/* ---- notification centre ---- */
+const NFC={new:'var(--ac)',pick:'var(--ac)',delay:'var(--bad)',reroute:'var(--ok)',lm:'var(--wa)',ok:'var(--ok)',late:'var(--bad)',inc:'var(--bad)',exp:'var(--wa)',replan:'var(--wa)',srstart:'#a78bfa',srwait:'#a78bfa',srdone:'var(--ok)',srfail:'var(--bad)'};
+const NFT={delay:1,reroute:1,ok:1,late:1,exp:1,srwait:1,srdone:1,srfail:1};
+function notify(kind,p,ref,ll){const n={t:S.now,kind,p:p||{},ref,ll,seen:false};S.nf.unshift(n);if(S.nf.length>60)S.nf.pop();renderNf();
+  if(NFT[kind])toast(t('nf.'+kind,n.p),ref?t('nf.show'):null,()=>nfGo(n))}
+function nfGo(n){if(n.ref&&focusShip(n.ref))return;if(n.ll&&map)map.setView(n.ll,13)}
+function renderNf(){const c=$('#nfcnt');if(!c)return;const un=S.nf.filter(n=>!n.seen).length;c.hidden=!un;c.textContent=un>99?'99+':un;const b=$('#nfbox');if(!b||b.hidden)return;
+  setHTML(b,'<div class="hd"><h3>'+t('nf.title')+'</h3><button class="btn sm" data-nf="read">'+t('nf.clear')+'</button></div>'+(S.nf.length?S.nf.map((n,i)=>'<div class="nfi'+(n.seen?'':' new')+'" style="--c:'+NFC[n.kind]+'"><i></i><div>'+t('nf.'+n.kind,n.p)+'<small>'+fmtT(n.t)+(n.ref?' · '+n.ref:'')+'</small></div>'+(n.ref||n.ll?'<button data-nf="go" data-k="'+i+'">'+t('nf.show')+'</button>':'<span></span>')+'</div>').join(''):'<div class="empty" style="padding:16px">'+t('nf.empty')+'</div>'))}
+/* trucks & shipments */
+function mkTruck(type,at,carrier,bg){const tr={id:'SHJ-'+(1000+Math.floor(rnd()*9000)),type,cap:TYPES[type].cap,at,carrier,bg,job:null,dwell:0,hold:false,res:false,jit:[(rnd()-.5)*.014,(rnd()-.5)*.014]};S.trucks.push(tr);return tr}
+function mkShip(o){return Object.assign({id:'SHP-'+(S.sh++),delay:0,eta:0,flag:false,bg:false},o)}
+function dispatch(tr,ship,legs,startAt,pickN){tr.job={ship,legs,li:0,prog:0,startAt,pick:pickN||0};tr.hold=false;ship.truck=tr;ship.eta=eta(tr);redrawSel()}
+function eta(tr){const j=tr.job;let tm=Math.max(S.now,j.startAt);for(let i=j.li;i<j.legs.length;i++){const e=j.legs[i].e,cur=i===j.li&&j.prog>0;const r=traverse(e,tm,i===j.li);tm+=(cur?0:r.wait)+r.tt*(cur?1-j.prog/e.km:1)}return tm}
+function tstat(tr){const j=tr.job;if(!j)return'idle';if(S.now<j.startAt)return'sched';if(tr.hold)return'hold';if(j.ship.delay>8)return'late';if(j.li<j.pick)return'pick';return'ok'}
+const TCOL={ok:'#3fb27f',late:'#e5534b',hold:'#d9a441',pick:'#6b9bff',idle:'#7d7d88',sched:'#7d7d88'};
+function tpos(tr){const j=tr.job;if(!j||S.now<j.startAt||j.li>=j.legs.length){const n=NODES[tr.at].ll;return[n[0]+tr.jit[0],n[1]+tr.jit[1]]}const l=j.legs[j.li];return posOn(l.e,j.prog,l.from!==l.e.a)}
+function arrive(tr){const s=tr.job.ship;S.stats.delivered++;if(S.now<=s.promised+5)S.stats.onTime++;s.done=true;if(s.pred){PF.etaN++;PF.etaErr+=Math.abs(S.now-s.pred)}if(s.req){PF.pl++;if(S.now<=s.promised+5)PF.plOk++}if(!s.bg){const ok=S.now<=s.promised+5;s.doneAt=S.now;s.doneOk=ok;notify(ok?'ok':'late',{id:s.id,site:siteName(s),tm:fmtT(S.now),n:Math.round(S.now-s.promised)},null,s.site);if(s.pinM)s.pinM.setIcon(pinIcon(ok?'#3fb27f':'#e5534b',1))}tr.at=s.to;tr.job=null;tr.hold=false;tr.dwell=S.now+15+rnd()*35;if(s.req)s.req.status='done';if(S.sel===tr)redrawSel()}
+function move(tr,dt){const j=tr.job;if(!j||S.now<j.startAt)return;let rem=dt,guard=0;
+  while(rem>1e-6&&tr.job&&guard++<20){const l=j.legs[j.li],e=l.e;
+    if(j.prog===0&&e.ban&&banAt(S.now)){tr.hold=true;return}tr.hold=false;
+    const tt=e.min*1.2*tfac(edgeLoad(e,S.now,true)),v=e.km/tt,need=(e.km-j.prog)/v;
+    if(need<=rem){rem-=need;j.prog=0;j.li++;tr.at=l.to;if(j.li>=j.legs.length){arrive(tr);return}}else{j.prog+=v*rem;rem=0}}}
+function wpick(){let s=0;NODE_IDS.forEach(n=>s+=NODES[n].w);let r=rnd()*s;for(const n of NODE_IDS){r-=NODES[n].w;if(r<=0)return n}return'IND'}
+function assignBg(tr,warm){let to;do{to=wpick()}while(to===tr.at);const p=plan(tr.at,to,S.now);if(!p)return;const cg=pick(Object.keys(CARGO).filter(k=>CARGO[k].type===tr.type));
+  const ship=mkShip({cust:Math.floor(rnd()*CUST.length),cargo:cg,w:3+Math.floor(rnd()*(tr.cap-3)),from:tr.at,to,bg:true,promised:0});
+  dispatch(tr,ship,p.legs,S.now,0);if(warm){const j=tr.job;j.li=Math.floor(rnd()*j.legs.length);j.prog=rnd()*j.legs[j.li].e.km*.9;if(j.li>0)tr.at=j.legs[j.li].from}
+  ship.eta=eta(tr);ship.promised=ship.eta+8+rnd()*12}
+/* ============================== AGENT RUNTIME ============================== */
+/* performance tracking: step outcomes come from the simulation; response times and tool timeouts are simulated */
+const PF={issues:[],app:0,rej:0,edit:0,etaN:0,etaErr:0,pl:0,plOk:0,reqOk:0,reqFail:0,rec:0};
+let pseed=7;const prnd=()=>(pseed=(pseed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+const LAT={silk:0,orch:.9,intake:1.4,comp:.6,fleet:.5,route:1.1,slot:1.6,sent:.4,comms:1.8,ins:2.2};
+const ERRK={'fleet.none':1,'orch.verifybad':1,'comp.hazmiss':1},ESCK={'orch.await':1,'route.ask':1};
+const pfOf=agent=>{const a=AGENTS[agent];return a.pf||(a.pf={err:0,esc:0,lat:0})};
+function issue(agent,k,res,ref){PF.issues.unshift({t:S.now,agent,k,res,ref});if(PF.issues.length>6)PF.issues.pop()}
+function perf(agent,key,en){if(agent==='human')return;const p=pfOf(agent);let lat=LAT[agent]*(.6+prnd());
+  if(en.tool&&prnd()<.045){p.err++;PF.rec++;lat+=3;en.tool+=' · timeout, retry 1 ok';issue(agent,'iss.tool','res.retry',en.ref)}
+  if(ERRK[key])p.err++;if(ESCK[key])p.esc++;p.lat+=lat}
+function log(agent,key,p,o){o=o||{};const en={agent,key,p:p||{},tool:o.tool,ref:o.ref,t:S.now,n:S.trace.length?S.trace[0].n+1:1};perf(agent,key,en);S.trace.unshift(en);if(S.trace.length>260)S.trace.pop();
+  S.stats.msg++;if(o.tool)S.stats.tool++;AGENTS[agent].last=performance.now();AGENTS[agent].n=(AGENTS[agent].n||0)+1;pushFeed(en);return en}
+/* agent work queue: one job at a time, critical first, customer work before background traffic */
+const JOBS=[];let jobBusy=false,jobSeq=0;S.curJob=null;
+const reqPri=r=>r.pri==='critical'?0:r.pri==='express'?1:2;
+function enqueue(fn,pri,req){JOBS.push({fn,pri:pri==null?5:pri,seq:++jobSeq,req});JOBS.sort((a,b)=>a.pri-b.pri||a.seq-b.seq);pump()}
+async function pump(){if(jobBusy)return;jobBusy=true;while(JOBS.length){const j=JOBS.shift();S.curJob=j;try{await j.fn()}catch(e){console.error(e)}}S.curJob=null;jobBusy=false}
+const step=(k=1)=>new Promise(r=>setTimeout(r,(S.speed>=30?40:S.speed>=8?120:S.speed>=2?380:560)*(JOBS.length>4?.5:1)*k));
+const isPort=n=>NODES[n].k==='port';
+const PRI_ORDER={critical:0,express:1,normal:2};
+const priB=p=>p&&p!=='normal'?'<span class="pri pri-'+p+'">'+t('pri.'+p)+'</span>':'';
+function pickPri(){const x=rnd();return x<.15?'critical':x<.4?'express':'normal'}
+function newRequest(force){const cargo=pick(Object.keys(CARGO));const from=pick(['PK','HM','SAIF','IND','SAJ','KFK','IND','HM']);let to;do{to=wpick()}while(to===from);
+  const p0=plan(from,to,S.now);const type=CARGO[cargo].type;const pri=force||pickPri();
+  const req={id:'RQ-'+(S.rq++),ch:pick(Object.keys(CHAN)),cust:Math.floor(rnd()*CUST.length),cargo,w:4+Math.floor(rnd()*(TYPES[type].cap-5)),from,to,pri,deadline:Math.round((S.now+(pri==='critical'?p0.dur*1.15+35+rnd()*30:pri==='express'?p0.dur*1.3+60+rnd()*60:p0.dur*1.5+100+rnd()*120))/10)*10,stage:0,status:'proc',tries:0,at:S.now};req.site=mkSite(to);req.lm=mkLm(to,req.site);
+  S.requests.unshift(req);S.orders.unshift({key:req.id,req});notify('new',{id:req.id,cust:{c:req.cust},ch:{ch:req.ch},from:{n:from},to:{n:to},dl:fmtT(req.deadline)},null,NODES[from].ll);if(S.requests.length>14)S.requests.pop();req.permit=CARGO[cargo].haz?(rnd()<.7?'valid':'not received'):null;if(S.brain==='silk')req.status='queued';else enqueue(()=>runRequest(req),reqPri(req),req)}
+async function runRequest(req){
+  const ref=req.id,haz=CARGO[req.cargo].haz,type=CARGO[req.cargo].type;req.status='proc';
+  if(!req.tries){req.stage=0;log('orch','orch.new',{id:req.id,ch:{ch:req.ch},cust:{c:req.cust}},{ref,tool:'plan.decompose('+req.id+') → 6 steps'});await step();
+    req.stage=1;log('intake','intake.parsed',{w:req.w,cargo:{cg:req.cargo},from:{n:req.from},to:{n:req.to},dl:fmtT(req.deadline)},{ref,tool:'nlp.extract(msg:'+req.id+') → 6 fields, confidence 0.97'});
+    if(rnd()<.3){await step(.7);log('intake','intake.assume',{},{ref,tool:'memory.lookup(customer_profile) → pickup_contact'})}await step();
+    req.stage=2;if(haz&&rnd()<.6){log('comp','comp.hazmiss',{},{ref,tool:'docs.request(hazmat_permit, shipper)'});PF.rec++;issue('comp','iss.doc','res.doc',ref);await step(1.8);log('comp','comp.hazok',{},{ref,tool:'docs.verify(hazmat_permit) → valid'});await step(.7)}
+    if(isPort(req.to)||isPort(req.from)){log('comp','comp.gate',{},{ref,tool:'gate.prebook('+(isPort(req.to)?req.to:req.from)+')'});await step(.7)}
+    log('comp','comp.ok',{},{ref,tool:'rules.check(weight='+req.w+'t, class='+req.cargo+') → pass'});const be=banAt(S.now);if(be){await step(.6);log('comp','comp.ban',{tm:fmtT(be)},{ref})}await step()}
+  req.stage=3;const cands=S.trucks.filter(x=>!x.bg&&!x.own&&!x.job&&!x.res&&x.type===type&&x.cap>=req.w).map(x=>({x,p:x.at===req.from?{dur:0,legs:[],arr:S.now,km:0}:plan(x.at,req.from,S.now)})).filter(c=>c.p).sort((a,b)=>a.p.dur-b.p.dur);
+  if(!cands.length){req.tries++;log('fleet','fleet.none',{type:{ty:type}},{ref,tool:'fleet.query(type='+type+', free=true) → 0'});if(req.tries<4){req.status='retry';S.timers.push({at:S.now+30,fn:()=>enqueue(()=>runRequest(req),reqPri(req),req)})}else{req.status='fail';PF.reqFail++}issue('fleet','iss.fleet',req.tries<4?'res.wait':'res.fail',ref);return}
+  PF.rec+=req.tries;
+  const tr=cands[0].x;tr.res=true;req.truck=tr;log('fleet','fleet.pick',{truck:tr.id,type:{ty:type},cap:tr.cap,dh:Math.round(cands[0].p.dur),n:cands.length},{ref,tool:'fleet.score('+cands.length+' candidates) → '+tr.id});await step();
+  req.stage=4;const opts=[];for(let k=0;k<7;k++){const dep=S.now+k*30;const dead=tr.at===req.from?{legs:[],arr:dep,km:0}:plan(tr.at,req.from,dep);const main=planTo(req.from,req,dead.arr+8);opts.push({dep,dead,main,total:main.arr-dep,ok:main.arr<=req.deadline})}
+  const okk=opts.filter(o=>o.ok);let best=(okk.length?okk:opts).reduce((a,b)=>b.total<a.total-4?b:a);const now0=opts[0];if(now0.ok&&now0.total<=best.total+4)best=now0;req.best=best;{const careful=!!haz||req.pri==='critical';const rr=riskRoutes(req.from,req,best.dead.arr+8,!!haz,careful);const pk=pickSafe(rr,req.deadline,careful);
+    if(pk){req.routeAvoid=pk.avoid;req.risk=pk.risk;if(pk!==rr[0]){best.main=pk.p;best.total=pk.p.arr-best.dep;log('route','route.safe',{id:req.id,r:pk.risk.score,f:rr[0].risk.score,n:Math.round(pk.p.arr-rr[0].p.arr)},{ref:req.id,tool:'route.risk('+rr.length+' routes) → '+pk.risk.score})}}}
+  let worst=best.main.legs[0];best.main.legs.forEach(l=>{if(l.tt+l.wait>worst.tt+worst.wait)worst=l});const alt=planTo(req.from,req,best.dead.arr+8,new Set([worst.e.i]));
+  const rp={km:Math.round(best.main.km),via:{via:viaOf(best.main.legs)}};const tl='route.plan('+req.from+'→'+req.to+', t='+fmtT(best.dead.arr)+') → '+Math.round(best.main.dur)+' min';
+  if(alt&&alt.dur-best.main.dur>=1)log('route','route.plan',Object.assign(rp,{alt:Math.round(alt.dur-best.main.dur)}),{ref,tool:tl});else log('route','route.plan1',rp,{ref,tool:tl});await step();
+  req.stage=5;if(best!==now0)log('slot','slot.pick',{dep:fmtT(best.dep),arr:fmtT(best.main.arr),dur:Math.round(best.total),dur0:Math.round(now0.total)},{ref,tool:'slots.scan(7 windows, step=30min) → '+fmtT(best.dep)});
+  else log('slot','slot.now',{arr:fmtT(best.main.arr),dur:Math.round(best.total)},{ref,tool:'slots.scan(7 windows, step=30min) → now'});await step();
+  req.stage=6;const margin=Math.round(req.deadline-best.main.arr);if(margin>=0)log('orch','orch.verify',{arr:fmtT(best.main.arr),dl:fmtT(req.deadline),m:margin},{ref,tool:'plan.verify(deadline) → ok'});else log('orch','orch.verifybad',{arr:fmtT(best.main.arr),dl:fmtT(req.deadline),m:-margin},{ref,tool:'plan.verify(deadline) → miss'});if(margin<0)issue('orch','iss.dl','res.human',ref);await step();
+  req.stage=7;log('comms','comms.confirm',{cust:{c:req.cust}},{ref,tool:'notify.draft(booking_confirmation, lang=en+ar)'});await step(.7);req.stage=8;
+  if(S.autonomy===3&&margin>=20&&!haz&&req.pri!=='critical'){log('orch','orch.auto',{},{ref,tool:'guardrails.check() → pass'});S.stats.auto++;approvePlan(req)}
+  else{if(S.autonomy===3)log('orch','guard.plan',{},{ref,tool:'guardrails.check() → escalate'});req.status='wait';S.queue.unshift({id:S.qid++,type:'plan',req,at:S.now,real:Date.now()});log('orch','orch.await',{},{ref,tool:'hitl.request(dispatcher)'})}
+}
+function approvePlan(req){const tr=req.truck,b=req.best;const dep=Math.max(S.now,b.dep);const dead=tr.at===req.from?{legs:[],arr:dep}:plan(tr.at,req.from,dep);const main=planTo(req.from,req,dead.arr+8,req.routeAvoid||undefined)||planTo(req.from,req,dead.arr+8);
+  if(dep>b.dep+5&&(main.arr>b.main.arr+10||main.arr>req.deadline)){const pp={id:req.id,arr:fmtT(main.arr),dl:fmtT(req.deadline)};log('orch','orch.replan',pp,{ref:req.id,tool:'plan.refresh('+req.id+', t='+fmtT(S.now)+')'});notify('replan',pp,null,NODES[req.from].ll)}
+  const ship=mkShip({cust:req.cust,cargo:req.cargo,w:req.w,from:req.from,to:req.to,promised:main.arr+(req.pri==='critical'?5:req.pri==='express'?10:15),req,site:req.site,pri:req.pri,risk:req.risk});tr.res=false;dispatch(tr,ship,dead.legs.concat(main.legs,[lmLeg(req.lm)]),dep,dead.legs.length);
+  req.status='disp';req.ship=ship;PF.reqOk++;S.stats.notices++;const now0=req.best&&plan(req.from,req.to,S.now);if(now0&&dep>S.now+5)S.stats.savedMin+=Math.max(0,now0.dur-main.dur)}
+function exposed(edges){return S.trucks.filter(tr=>tr.job&&tr.job.legs.slice(tr.job.li).some(l=>edges.includes(l.e.i))).length}
+function addIncident(kind){
+  if(S.incidents.some(i=>i.kind===kind))return;let edges,sev,dur,pos,edge=6;
+  if(kind==='crash'){edges=[6];sev=.75;dur=100;pos=EDGES[6].pts[Math.floor(EDGES[6].pts.length/2)]}
+  else if(kind==='fog'){edges=[14,15,16,17,18];sev=.5;dur=130;pos=EDGES[14].pts[Math.floor(EDGES[14].pts.length*.7)]}
+  else{edges=[0,1,3];sev=.55;dur=110;pos=NODES.PK.ll}
+  const inc={kind,edges,sev,t0:S.now,t1:S.now+dur,edge};inc.marker=L.marker(pos,{icon:L.divIcon({className:'',html:'<div class="incm"><svg viewBox="0 0 26 24"><path d="M13 2 24.5 22h-23z" fill="#e5534b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="9" width="2" height="7" fill="#fff"/><rect x="12" y="17.5" width="2" height="2" fill="#fff"/></svg></div>',iconSize:[26,24],iconAnchor:[13,14]}),interactive:false}).addTo(map);
+  S.incidents.push(inc);log('sent','sent.inc',{what:{inc:kind,edge},n:exposed(edges)},{tool:'twin.watch() → anomaly on '+edges.length+' corridor(s)'});S.nextSent=S.now+1;paintEdges();toast(t('toast.inc',{what:{inc:kind,edge}}),t('toast.show'),()=>map.setView(pos,11));notify('inc',{what:{inc:kind,edge},n:exposed(edges)},null,pos)}
+function clearIncident(inc,quiet){inc.marker.remove();S.incidents=S.incidents.filter(i=>i!==inc);if(!quiet)log('sent','sent.clear',{what:{inc:inc.kind,edge:inc.edge}},{tool:'twin.forecast(refresh)'});paintEdges()}
+function sentinel(){let n=0;for(const tr of S.trucks){if(!tr.job)continue;const s=tr.job.ship;s.eta=eta(tr);s.delay=Math.max(0,s.eta-s.promised);
+    if(s.delay>10&&!s.flag&&S.now>=tr.job.startAt&&n<3){if(S.brain==='silk'){if(!s.bg){s.flag=true;s.srRisk=true;const w=riskEdge(tr);s.issue=s.issue||(w?{e:w.i}:null);s.pred=s.eta;if(w)notify('delay',{id:s.id,cust:{c:s.cust},n:Math.round(s.delay),cor:{e:w.i}},s.id)}}else if(!s.bg||JOBS.length<3){s.flag=true;n++;enqueue(()=>runDelay(tr,s),s.bg?4:s.pri==='critical'?0:1)}}}}
+async function runDelay(tr,ship){
+  if(!tr.job||tr.job.ship!==ship)return;const j=tr.job,ref=ship.id;let worst=null,wl=-1;for(let i=j.li;i<j.legs.length;i++){if(j.legs[i].e.lm)continue;const L=edgeLoad(j.legs[i].e,S.now,true);if(L>wl){wl=L;worst=j.legs[i].e}}
+  if(!worst){for(let i=j.legs.length-1;i>=0;i--)if(!j.legs[i].e.lm){worst=j.legs[i].e;wl=edgeLoad(worst,S.now,true);break}}if(!worst)return;
+  const old=fmtT(ship.promised);ship.pred=ship.eta;log('sent','sent.delay',{ship:ship.id,slip:Math.round(ship.eta-ship.promised),cor:{e:worst.i},load:pct(wl)},{ref,tool:'eta.predict('+ship.id+') → '+fmtT(ship.eta)});
+  if(!ship.bg){ship.issue={e:worst.i};notify('delay',{id:ship.id,cust:{c:ship.cust},n:Math.round(ship.eta-ship.promised),cor:{e:worst.i}},ship.id)}
+  S.mem[worst.i]=(S.mem[worst.i]||0)+1;if(S.mem[worst.i]===2){await step(.6);log('sent','mem.learn',{cor:{e:worst.i}},{tool:'memory.write(corridor_pattern)'})}await step();
+  if(!tr.job||tr.job.ship!==ship)return;const li=j.li,cur=j.legs[li];let done=false;
+  const lmL=j.legs[j.legs.length-1].e.lm?j.legs[j.legs.length-1]:null,roadEnd=j.legs.length-(lmL?1:0);
+  if(li>=j.pick&&li<roadEnd-1&&!cur.e.lm){const e=cur.e,tNext=S.now+e.min*1.2*tfac(edgeLoad(e,S.now,true))*(1-j.prog/e.km);const alt=lmAdd(plan(cur.to,ship.to,tNext),lmL&&lmL.e);const newLegs=alt?alt.legs.concat(lmL?[lmL]:[]):null;const curArr=eta(tr);const save=alt?Math.round(curArr-alt.arr):0;
+    if(alt&&save>=4&&sig(newLegs)!==sig(j.legs.slice(li+1))){done=true;const via={via:[cur.to].concat(viaOf(alt.legs))};log('route','route.re',{ship:ship.id,via,save},{ref,tool:'route.replan('+cur.to+'→'+ship.to+') → −'+save+' min'});await step(.7);
+      if(!tr.job||tr.job.ship!==ship||j.li!==li)return;
+      if(S.autonomy>=2){j.legs=j.legs.slice(0,li+1).concat(newLegs);S.stats.auto++;S.stats.savedMin+=save;log('route','route.applied',{ship:ship.id},{ref,tool:'driver.push(new_route)'});if(!ship.bg){ship.rer=(ship.rer||0)+save;notify('reroute',{id:ship.id,via,n:save},ship.id)}redrawSel()}
+      else{S.queue.unshift({id:S.qid++,type:'reroute',ship,tr,li,alt:{legs:newLegs},save,via});log('route','route.ask',{ship:ship.id},{ref,tool:'hitl.request(dispatcher)'})}}}
+  if(!done)log('route','route.nore',{ship:ship.id},{ref,tool:'route.replan('+cur.to+'→'+ship.to+') → no gain'});await step();
+  if(!tr.job||tr.job.ship!==ship)return;ship.eta=eta(tr);ship.delay=Math.max(0,ship.eta-ship.promised);
+  if(ship.delay<=5){log('sent','sent.recov',{ship:ship.id},{ref,tool:'eta.predict('+ship.id+') → '+fmtT(ship.eta)});return}
+  log('comms','comms.delay',{cust:{c:ship.cust},eta:fmtT(ship.eta)},{ref,tool:'notify.draft(delay_notice, lang=en+ar)'});await step(.6);
+  const big=ship.delay>45||CARGO[ship.cargo].haz||ship.pri==='critical';
+  if(S.autonomy===3&&!big){S.stats.auto++;S.stats.notices++;log('comms','comms.sent',{cust:{c:ship.cust}},{ref,tool:'notify.send(sms+email)'})}
+  else{if(S.autonomy===3)log('comms','guard.esc',{},{ref,tool:'guardrails.check() → escalate'});pfOf('comms').esc++;S.queue.unshift({id:S.qid++,type:'notice',ship,cor:worst.i,eta:fmtT(ship.eta),old});
+    const nn=S.queue.filter(q=>q.type==='notice');if(nn.length>5)S.queue.splice(S.queue.lastIndexOf(nn[nn.length-1]),1)}
+}
+function act(id,yes){const q=S.queue.find(x=>x.id===id);if(!q)return;S.queue=S.queue.filter(x=>x!==q);S.stats.human++;
+  if(yes){PF.app++;if(q.text!=null)PF.edit++}else{PF.rej++;if(q.type==='plan')PF.reqFail++;issue(q.type==='plan'?'orch':q.type==='notice'?'comms':'route','iss.rej','res.rej',q.type==='plan'?q.req.id:q.ship.id)}
+  if(q.type==='plan'){if(yes){log('human','human.approve',{id:q.req.id},{ref:q.req.id});approvePlan(q.req)}else{q.req.truck.res=false;q.req.status='rej';log('human','human.reject',{id:q.req.id},{ref:q.req.id})}}
+  else if(q.type==='notice'){if(yes){S.stats.notices++;log('human','human.approve',{id:q.ship.id},{ref:q.ship.id});log('comms','comms.sent',{cust:{c:q.ship.cust}},{ref:q.ship.id,tool:'notify.send(sms+email)'})}else log('human','human.reject',{id:q.ship.id},{ref:q.ship.id})}
+  else{const j=q.tr.job;if(yes&&j&&j.ship===q.ship&&j.li===q.li){j.legs=j.legs.slice(0,q.li+1).concat(q.alt.legs);S.stats.savedMin+=q.save;log('human','human.approve',{id:q.ship.id},{ref:q.ship.id});log('route','route.applied',{ship:q.ship.id},{ref:q.ship.id,tool:'driver.push(new_route)'});redrawSel()}else log('human','human.reject',{id:q.ship.id},{ref:q.ship.id})}
+  renderPanel(true)}
+/* insights */
+function insights(){const out=[];const E2=EDGES.map(e=>({e,L:edgeLoad(e,S.now,true)})).sort((a,b)=>b.L-a.L),top=E2[0];
+  const be=banAt(S.now);if(be)out.push({c:'var(--mu)',k:'ins.ban',p:{tm:fmtT(be),n:S.trucks.filter(x=>x.hold).length}});
+  if(top.L>.45)out.push({c:top.L>.8?'var(--bad)':'var(--or)',k:'ins.hot',p:{cor:{e:top.e.i},load:pct(top.L),n:S.trucks.filter(x=>x.job&&x.job.legs[x.job.li]&&x.job.legs[x.job.li].e===top.e&&S.now>=x.job.startAt).length}});
+  const nowL=netLoad(S.now);let bt=S.now,bl=nowL;for(let m=S.now+30;m<=S.now+300;m+=30){const l=netLoad(m);if(l<bl-.01){bl=l;bt=m}}
+  if(nowL-bl>.1)out.push({c:'var(--ok)',k:'ins.shift',p:{tm:fmtT(bt),save:Math.round((tfac(nowL)-tfac(bl))/tfac(nowL)*100)}});
+  if(nowL<.4)for(let m=S.now+20;m<=S.now+180;m+=10)if(netLoad(m)>.5){out.push({c:'var(--wa)',k:'ins.peak',p:{tm:fmtT(m)}});break}
+  let hub=null,hn=0;for(const h of['PK','HM','SAIF','KFK']){const n=S.trucks.filter(x=>x.job&&x.job.legs[x.job.legs.length-1].to===h).length;if(n>hn){hn=n;hub=h}}
+  if(hub&&hn>=3)out.push({c:'var(--ac)',k:'ins.port',p:{hub:{N:hub},n:hn}});
+  const p=plan('IND','KFK',S.now);out.push({c:'var(--mu)',k:'ins.east',p:{dur:Math.round(p.dur),base:Math.round(p.free)}});
+  const tot=S.stats.auto+S.stats.human;out.push({c:'var(--tx)',k:'ins.value',p:{min:Math.round(S.stats.savedMin),co2:Math.round(S.stats.savedMin*.35),auto:tot?Math.round(S.stats.auto/tot*100):0}});
+  return out}
+/* ============================== MAP ============================== */
+let map,edgeLines=[],hubMarks={},selLine=null,prevLine=null;
+const loadCol=L=>L<.3?'#3fb27f':L<.55?'#d9a441':L<.8?'#e0773a':'#e5534b';
+function initMap(){
+  map=L.map('map',{zoomControl:false,preferCanvas:true,zoomSnap:.25}).fitBounds([[24.93,55.33],[25.66,56.42]]);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  L.polygon(BOUNDARY.map(r=>r.map(p=>[p[1],p[0]])),{color:'#8e8e99',weight:1,opacity:.8,dashArray:'3 4',fillColor:'#8e8e99',fillOpacity:.04,interactive:false}).addTo(map);
+  EDGES.forEach(e=>{casings.push(L.polyline(e.pts,{color:TH[THEME].cas,weight:7,opacity:.9,interactive:false}).addTo(map));const ln=L.polyline(e.pts,{color:'#22c58b',weight:3.2,opacity:.9}).addTo(map);ln.bindTooltip('',{sticky:true,className:'trk-tip'});ln.on('mouseover',()=>ln.setTooltipContent(corName(e.i)+' · '+pct(edgeLoad(e,S.now,true))+'%'));edgeLines.push(ln)});
+  NODE_IDS.forEach(id=>{const n=NODES[id];const m=L.circleMarker(n.ll,{radius:n.k==='port'?7:5,color:'#ececef',weight:n.k==='port'?2.5:1.5,fillColor:'#0b0b0d',fillOpacity:1,interactive:false}).addTo(map);
+    m.bindTooltip(sh(id),{permanent:true,direction:['KFK','KLB','DBA','DHD','MLH','MDM','SAJ'].includes(id)?'right':(id==='HM'||id==='PK'?'top':'bottom'),offset:[0,0],className:'hublbl'});hubMarks[id]=m});
+  S.trucks.forEach(addMarker);map.on('click',()=>select(null));
+}
+let THEME='dark',tiles=[],casings=[];try{THEME=localStorage.getItem('masar-theme')||'dark'}catch(e){}
+const TH={dark:{base:'World_Dark_Gray',cas:'#0b0b0d',hub:'#0b0b0d',hubln:'#ececef',trk:'#0b0b0d',sel:'#ffffff',ref:.5},light:{base:'World_Light_Gray',cas:'#ffffff',hub:'#ffffff',hubln:'#17171a',trk:'#ffffff',sel:'#17171a',ref:.75}};
+function applyTheme(){const T=TH[THEME];document.documentElement.dataset.theme=THEME;try{localStorage.setItem('masar-theme',THEME)}catch(e){}
+  if(!map)return;const esri='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/'+T.base;tiles.forEach(x=>x.remove());
+  tiles=[L.tileLayer(esri+'_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:15,minZoom:8,attribution:'Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors · routes: OSRM'}),L.tileLayer(esri+'_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:15,minZoom:8,opacity:T.ref})];tiles.forEach(x=>x.addTo(map));
+  casings.forEach(c=>c.setStyle({color:T.cas}));NODE_IDS.forEach(id=>hubMarks[id].setStyle({fillColor:T.hub,color:T.hubln}));redrawSel();renderPanel(true)}
+const TRUCK_SVG='<svg viewBox="0 0 24 16"><rect class="b" x="1" y="2" width="13.5" height="9.5" rx="1.5"/><path class="b" d="M15.5 5h4l3.5 3.6v2.9h-7.5z"/><path class="w" d="M17 6.3h2l1.7 1.9H17z"/><circle class="t" cx="6" cy="12.6" r="2.3"/><circle class="t" cx="18.5" cy="12.6" r="2.3"/></svg>';
+function addMarker(tr){tr.m=L.marker(tpos(tr),{icon:L.divIcon({className:'trk'+(tr.own?' own':''),html:TRUCK_SVG,iconSize:[22,15],iconAnchor:[11,9]}),keyboard:false}).addTo(map);tr.el=tr.m.getElement();tr._c=null;tr.m.on('click',()=>select(tr));tr.m.bindTooltip(tr.id,{className:'trk-tip',direction:'top',offset:[0,-4]})}
+function paintEdges(){const b=banAt(S.now);EDGES.forEach((e,i)=>{const L_=edgeLoad(e,S.now,true);edgeLines[i].setStyle(e.ban&&b?{color:'#9a9aa5',dashArray:'5 7',weight:3}:{color:loadCol(L_),dashArray:null,weight:2.6+Math.min(1,L_)*2.2})})}
+function select(tr){S.sel=tr;if(!tr)S.follow=false;redrawSel()}
+function redrawSel(){if(!map)return;if(selLine){selLine.remove();selLine=null}const tr=S.sel;S.trucks.forEach(x=>x.el&&x.el.classList.toggle('sel',x===tr));
+  if(tr&&tr.job){const j=tr.job,pts=[tpos(tr)];for(let i=j.li;i<j.legs.length;i++){const l=j.legs[i];let p=l.e.pts;if(l.from!==l.e.a)p=p.slice().reverse();if(i===j.li&&S.now>=j.startAt){const d=(l.from!==l.e.a?1-j.prog/l.e.km:j.prog/l.e.km)*l.e.len;p=l.from!==l.e.a?l.e.pts.filter((q,k)=>l.e.cum[k]<d).reverse():l.e.pts.filter((q,k)=>l.e.cum[k]>d)}pts.push(...p)}
+    selLine=L.polyline(pts,{color:TH[THEME].sel,weight:2.5,dashArray:'2 7',opacity:.95,interactive:false}).addTo(map)}
+  renderSel()}
+function showPreview(p){if(prevLine){prevLine.remove();prevLine=null}if(!p||!map)return;const pts=[];p.legs.forEach(l=>{let q=l.e.pts;if(l.from!==l.e.a)q=q.slice().reverse();pts.push(...q)});prevLine=L.polyline(pts,{color:'#6b9bff',weight:5,opacity:.9,interactive:false}).addTo(map);map.fitBounds(prevLine.getBounds(),{padding:[70,70],maxZoom:11})}
+/* ============================== UI ============================== */
+function setHTML(el,h){if(el._h!==h){const st=el.scrollTop;el.innerHTML=h;el._h=h;el.scrollTop=st}}
+const stHTML=(col,txt)=>'<span class="st" style="--c:'+col+'">'+txt+'</span>';
+function feedHTML(en){const a=AGENTS[en.agent];return'<div class="tr'+(en.ref?' lk" data-act="ref" data-id="'+en.ref:'')+'"><div class="trh"><b>'+a[LANG]+'</b><span>'+fmtT(en.t)+'</span></div><div class="tx">'+t(en.key,en.p)+'</div>'+(en.tool?'<code>'+en.tool+'</code>':'')+'</div>'}
+function pushFeed(en){const f=$('#feed');if(!f||(S.agf&&en.agent!==S.agf))return;f.insertAdjacentHTML('afterbegin',feedHTML(en));while(f.children.length>90)f.lastChild.remove()}
+function renderFeed(){$('#feed').innerHTML=S.trace.filter(e=>!S.agf||e.agent===S.agf).slice(0,90).map(feedHTML).join('')}
+function renderRoster(){const now=performance.now();setHTML($('#roster'),Object.keys(AGENTS).filter(k=>k!=='human').map(k=>{const a=AGENTS[k];return'<div class="ag'+(a.last&&now-a.last<1800?' act':'')+(S.agf===k?' flt':'')+'" data-act="agf" data-id="'+k+'" title="'+a['d_'+LANG]+'"><i></i><span class="nm">'+a[LANG]+'</span><span class="n">'+(a.n||0)+'</span></div>'}).join(''))}
+function kpiData(){const act=S.trucks.filter(x=>x.job&&S.now>=x.job.startAt),late=act.filter(x=>x.job.ship.delay>8);const den=act.length+S.stats.delivered;
+  return{moving:act.filter(x=>!x.hold).length,total:S.trucks.length,ontime:den?Math.round((act.length-late.length+S.stats.onTime)/den*100):100,late,load:pct(netLoad(S.now)),actions:S.stats.msg}}
+function renderKpis(){const k=kpiData();const c=k.ontime>=90?'var(--ok)':k.ontime>=75?'var(--wa)':'var(--bad)';
+  const kp=(l,v,u,col)=>'<div class="kpi"><small>'+t(l)+'</small><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b>'+(u?'<em>'+u+'</em>':'')+'</div>';
+  setHTML($('#kpis'),kp('k.active',k.moving,'/ '+k.total)+kp('k.ontime',k.ontime+'%','',c)+kp('k.load',k.load+'%')+kp('k.agent',k.actions));
+  const q=$('#qcnt');q.hidden=!S.queue.length;q.textContent=S.queue.length}
+function renderLegend(){const road=[[loadCol(0),'lg.free'],[loadCol(.4),'lg.busy'],[loadCol(.7),'lg.heavy'],[loadCol(.9),'lg.jam'],[null,'lg.ban']],trk=[['ok','lg.ok'],['late','lg.late'],['hold','lg.hold'],['pick','lg.pick'],['idle','lg.idle']];let h='';
+  for(let i=0;i<5;i++)h+='<span>'+(road[i][0]?'<i style="background:'+road[i][0]+'"></i>':'<i class="dash"></i>')+t(road[i][1])+'</span><span><i class="trk tk" style="--tc:'+TCOL[trk[i][0]]+'">'+TRUCK_SVG+'</i>'+t(trk[i][1])+'</span>';$('#legend').innerHTML=h}
+function statTxt(tr){const s=tstat(tr);return s==='late'?t('s.late',{n:Math.round(tr.job.ship.delay)}):t('s.'+s)}
+function carrierName(tr){return tr.own?t('own'):CARRIERS[tr.carrier][LANG==='en'?0:1]}
+function renderSel(){const el=$('#selcard'),tr=S.sel;if(!tr){el.classList.remove('on');el._h='';return}el.classList.add('on');const st=tstat(tr);
+  let h='<button class="x" data-act="unsel" aria-label="close">×</button><h4>'+tr.id+stHTML(TCOL[st],statTxt(tr))+'</h4><div class="mut sm">'+TYPES[tr.type][LANG]+', '+tr.cap+' '+t('t')+' · '+carrierName(tr)+'</div>';
+  if(tr.job){const j=tr.job,s=j.ship;let tot=0,dn=0;j.legs.forEach((l,i)=>{tot+=l.e.km;if(i<j.li)dn+=l.e.km;else if(i===j.li)dn+=j.prog});
+    h+='<div class="kv"><span>'+t('sel.ship')+'</span><b>'+s.id+priB(s.pri)+'</b><span>'+t('sel.cust')+'</span><div>'+custName(s.cust)+'</div><span>'+t('sel.cargo')+'</span><div>'+s.w+' '+t('t')+' '+CARGO[s.cargo][LANG]+'</div><span>'+t('sel.route')+'</span><div>'+sh(s.from)+' → '+sh(s.to)+'</div>'+(s.site?'<span>'+t('sel.site')+'</span><div>'+siteName(s)+'<br><span class="mut sm">'+s.site[0].toFixed(4)+', '+s.site[1].toFixed(4)+'</span></div><span>'+t('sel.left')+'</span><div>'+(tot-dn).toFixed(1)+' '+t('km')+'</div>':'')+'<span>'+t('sel.eta')+'</span><b style="color:'+(s.delay>8?'var(--bad)':'var(--ok)')+'">'+fmtT(s.eta)+'</b><span>'+t('sel.prom')+'</span><div>'+fmtT(s.promised)+'</div></div><div class="bar"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div>';
+    {const rk=routeRisk({legs:j.legs.slice(j.li),t0:S.now},!!CARGO[s.cargo].haz);h+='<div style="margin-top:8px">'+riskChip(rk)+'<div class="mut sm" style="margin-top:3px">'+riskTxt(rk)+'</div></div>'}
+    h+='<div class="why"><b>'+t('sel.why')+'</b>'+j.legs.slice(j.li).map(l=>{const L_=edgeLoad(l.e,S.now,true);return'<div><span>'+(l.e.lm?t('sel.lm'):sh(l.from)+' › '+sh(l.to))+', '+(l.e.lm?l.e.km.toFixed(1):Math.round(l.e.km))+' '+t('km')+'</span>'+stHTML(loadCol(L_),t('sel.load')+' '+pct(L_)+'%')+'</div>'}).join('')+'</div>';
+    if(S.now<j.startAt)h+='<div class="mut sm" style="margin-top:8px">'+t('sel.sched',{tm:fmtT(j.startAt)})+'</div>';
+    h+='<button class="btn sm" style="margin-top:10px" data-act="follow">'+t(S.follow?'following':'follow')+'</button>'}
+  else h+='<div class="mut" style="margin-top:10px">'+t('sel.idle',{n:{n:tr.at}})+'</div>';setHTML(el,h)}
+/* --- leadership --- */
+function fcChart(){const W=388,H=96,B=H-17;const d0=Math.floor(S.now/1440)*1440;let pts=[];for(let m=0;m<=1440;m+=20)pts.push([m/1440*W,B-Math.min(1,netLoad(d0+m))*(B-8)]);
+  const path='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');const nx=(S.now-d0)/1440*W;
+  return'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block;direction:ltr;color:var(--tx)"><defs><pattern id="hat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.4" opacity=".28"/></pattern></defs>'+
+  [.25,.5,.75].map(g=>'<line x1="0" x2="'+W+'" y1="'+(B-g*(B-8))+'" y2="'+(B-g*(B-8))+'" stroke="currentColor" opacity=".08"/>').join('')+
+  BAN.map(w=>'<rect x="'+(w[0]/1440*W)+'" y="0" width="'+((w[1]-w[0])/1440*W)+'" height="'+B+'" fill="url(#hat)"/>').join('')+
+  '<path d="'+path+'L'+W+','+B+'L0,'+B+'Z" fill="currentColor" opacity=".07"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="0" x2="'+W+'" y1="'+B+'" y2="'+B+'" stroke="currentColor" opacity=".3"/>'+
+  '<line x1="'+nx+'" x2="'+nx+'" y1="0" y2="'+B+'" style="stroke:var(--ac)" stroke-width="1.5"/><text x="'+(nx>W-40?nx-5:nx+5)+'" y="9" text-anchor="'+(nx>W-40?'end':'start')+'" style="fill:var(--ac)" font-size="10" font-weight="600">'+t('lead.fc.now')+' '+fmtT(S.now)+'</text>'+
+  [0,6,12,18,24].map(h=>'<text x="'+(h/24*W)+'" y="'+(H-3)+'" fill="currentColor" opacity=".5" font-size="10" text-anchor="'+(h===0?'start':h===24?'end':'middle')+'">'+String(h).padStart(2,'0')+':00</text>').join('')+'</svg>'}
+const metric=(l,v,u)=>'<div class="m"><small>'+t(l)+'</small><b>'+v+'</b>'+(u?'<em>'+u+'</em>':'')+'</div>';
+function renderLead(){const k=kpiData(),s=S.stats;const avg=k.late.length?Math.round(k.late.reduce((a,x)=>a+x.job.ship.delay,0)/k.late.length):0;const tot=s.auto+s.human;
+  let h='<div class="sec"><h3>'+t('lead.kpi')+'</h3><div class="mt">'+metric('lk.deliv',s.delivered)+metric('lk.delay',avg,t('min'))+metric('lk.saved',(s.savedMin/60).toFixed(1),t('h'))+metric('lk.co2',Math.round(s.savedMin*.35),t('kg'))+metric('lk.notice',s.notices)+metric('lk.autoshare',tot?Math.round(s.auto/tot*100):0,'%')+'</div></div>';
+  h+='<div class="sec"><h3>'+t('lead.fc')+'</h3><div class="lk" data-act="ff" title="'+t('ff.hint')+'">'+fcChart()+'</div><div class="mut sm" style="margin-top:6px"><svg width="12" height="9" style="vertical-align:-1px;color:var(--tx);margin-inline-end:6px"><rect width="12" height="9" fill="url(#hat)"/></svg>'+t('lead.fc.ban')+' · '+t('ff.hint')+'</div></div>';
+  h+='<div class="sec"><h3>'+t('lead.ins')+'</h3>'+insights().map(i=>{const x=t(i.k,i.p).split('|');return'<div class="rw ins" style="--c:'+i.c+'"><i></i><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>'}).join('')+'</div>';
+  const E2=EDGES.map(e=>({e,L:edgeLoad(e,S.now,true)})).sort((a,b)=>b.L-a.L).slice(0,6);
+  h+='<div class="sec"><h3>'+t('lead.cor')+'</h3>'+E2.map(x=>'<div class="cor lk" data-act="cor" data-id="'+x.e.i+'" style="--c:'+loadCol(x.L)+'"><span>'+corName(x.e.i)+'</span><div class="bar"><i style="width:'+pct(x.L)+'%"></i></div><b>'+pct(x.L)+'%</b></div>').join('')+'</div>';
+  h+='<div class="sec"><h3>'+t('lead.hub')+'<span class="mut sm">'+t('lead.hub.in')+' / '+t('lead.hub.at')+'</span></h3>'+['PK','HM','SAIF','KFK'].map(id=>{const inb=S.trucks.filter(x=>x.job&&x.job.legs[x.job.legs.length-1].to===id).length,at=S.trucks.filter(x=>!x.job&&x.at===id).length;return'<div class="cor lk" data-act="hub" data-id="'+id+'" style="--c:var(--tx2)"><span>'+nm(id)+'</span><div class="bar"><i style="width:'+Math.min(100,inb*14)+'%"></i></div><b>'+inb+' / '+at+'</b></div>'}).join('')+'</div>';
+  return h}
+/* --- dispatch --- */
+function noticeTxt(q){if(q.text!=null)return q.text;if(q.type==='plan'){const r=q.req,b=r.best;return t('n.confirm',{cust:{c:r.cust},id:r.id,w:r.w,cargo:{cg:r.cargo},dep:fmtT(b.dep),from:{N:r.from},arr:fmtT(b.main.arr),to:{N:r.to},truck:r.truck.id})}
+  if(q.type==='notice')return t('n.delay',{cust:{c:q.ship.cust},id:q.ship.id,cor:{e:q.cor},eta:q.eta,old:q.old});return t('n.reroute',{ship:q.ship.id,via:q.via,save:q.save})}
+function renderDisp(){let h=srPanel()+'<div class="sec"><h3>'+t('disp.q')+(S.queue.length>1?'<button class="btn sm" data-act="yesall">'+t('approve.all')+' ('+S.queue.length+')</button>':'<span class="mut sm">'+S.queue.length+'</span>')+'</h3>';
+  if(!S.queue.length)h+='<div class="empty">'+t('disp.q.empty')+'</div>';
+  S.queue.forEach(q=>{const ref=q.type==='plan'?q.req.id:q.ship.id;let sub='';
+    if(q.type==='plan'){const r=q.req,b=r.best,m=Math.round(r.deadline-b.main.arr);sub='<div style="margin-top:4px">'+t('plan.sum',{truck:r.truck.id,dep:fmtT(b.dep),arr:fmtT(b.main.arr),km:Math.round(b.main.km)})+'</div><div class="mut sm">'+sh(r.from)+' → '+sh(r.to)+' · '+t('deadline')+' '+fmtT(r.deadline)+' · '+t('margin')+' <b style="color:'+(m>=20?'var(--ok)':'var(--bad)')+'">'+m+' '+t('min')+'</b></div>'}
+    h+='<div class="rw"><div class="row"><b>'+ref+'</b><span class="mut g">'+t('q.'+q.type)+'</span>'+(q.type!=='plan'?'<button class="btn sm" data-act="focus" data-id="'+q.ship.id+'">'+t('focus')+'</button>':'')+'</div>'+sub+(q.edit?'<textarea class="ed" data-q="'+q.id+'">'+noticeTxt(q)+'</textarea>':'<div class="note">'+noticeTxt(q)+'</div>')+'<div class="row"><button class="btn pri sm" data-act="yes" data-id="'+q.id+'">'+t(q.type==='reroute'?'approve':'send')+'</button>'+(q.type!=='reroute'&&!q.edit?'<button class="btn sm" data-act="edit" data-id="'+q.id+'">'+t('edit')+'</button>':'')+'<button class="btn sm" data-act="no" data-id="'+q.id+'">'+t('reject')+'</button></div></div>'});
+  h+='</div><div class="sec"><h3>'+t('disp.in')+'<button class="btn sm" data-act="newreq">'+t('disp.new')+'</button></h3>';
+  const stc={proc:'var(--ac)',wait:'var(--wa)',disp:'var(--ok)',done:'var(--ok)',rej:'var(--bad)',retry:'var(--mu)',fail:'var(--bad)',exp:'var(--wa)',queued:'var(--mu)',srplan:'#a78bfa',blocked:'var(--bad)'};
+  S.requests.slice(0,7).forEach(r=>{h+='<div class="rw lk" data-act="ord" data-id="'+r.id+'"><div class="row"><b>'+r.id+'</b>'+priB(r.pri)+'<span class="mut sm g">'+CHAN[r.ch][LANG==='en'?0:1]+' · '+custName(r.cust)+'</span>'+((r.status==='done'||r.status==='disp')&&r.ship?stHTML(oStat({req:r})[0],oStat({req:r})[1]+(r.truck?' · '+r.truck.id:'')):stHTML(stc[r.status],t('st.'+r.status)))+'</div><div class="sm" style="margin-top:4px;color:var(--tx2)">'+t('raw',{w:r.w,cargo:{cg:r.cargo},from:{N:r.from},to:{N:r.to},dl:fmtT(r.deadline)})+'</div><div class="steps">'+[1,2,3,4,5,6,7].map(i=>'<i class="'+(r.stage>i?'d':r.stage===i&&r.status==='proc'?'c':'')+'"></i>').join('')+'</div><div class="stl">'+[1,2,3,4,5,6,7].map(i=>'<span>'+t('stage.'+i)+'</span>').join('')+'</div></div>'});
+  h+='</div><div class="sec"><h3>'+t('disp.act')+'</h3>';const act=S.trucks.filter(x=>x.job&&!x.job.ship.bg);if(!act.length)h+='<div class="empty">'+t('disp.act.empty')+'</div>';
+  act.forEach(tr=>{const s=tr.job.ship,st=tstat(tr);h+='<div class="rw"><div class="row"><b>'+s.id+'</b><span class="mut sm g">'+sh(s.from)+' → '+sh(s.to)+' · '+tr.id+'</span>'+stHTML(TCOL[st],statTxt(tr))+'<button class="btn sm" data-act="focus" data-id="'+s.id+'">'+t('focus')+'</button></div></div>'});
+  return h+'</div>'}
+/* --- planner --- */
+const dayTag=m=>Math.floor(m/1440)>Math.floor(S.now/1440)?'<sup class="mut" style="font-size:10px;font-weight:400"> +1d</sup>':'';
+const P={from:'HM',to:'DHD',cargo:'container',w:14,dl:0,slots:null,sel:null,booked:false};
+function scan(){const start=Math.ceil((S.now+1)/30)*30,dl=P.dl?S.now+P.dl*60:Infinity;P.slots=[];for(let i=0;i<48;i++){const dep=start+i*30,p=plan(P.from,P.to,dep);P.slots.push({dep,p,dur:p.dur,ok:p.arr<=dl})}
+  const ok=P.slots.filter(s=>s.ok);const ranked=(ok.length?ok:P.slots).slice().sort((a,b)=>Math.round(a.dur/4)-Math.round(b.dur/4)||a.dep-b.dep);P.top=[];for(const s of ranked){if(P.top.every(x=>Math.abs(x.dep-s.dep)>=90))P.top.push(s);if(P.top.length===3)break}
+  P.top.sort((a,b)=>a.dep-b.dep);P.sel=P.slots.indexOf(ranked[0]);P.booked=false;const w=P.slots.slice().sort((a,b)=>b.dur-a.dur)[0];
+  log('slot','slot.scan',{n:48,from:{n:P.from},to:{n:P.to},dep:fmtT(ranked[0].dep),dur:Math.round(ranked[0].dur),wdep:fmtT(w.dep),wdur:Math.round(w.dur)},{tool:'slots.scan('+P.from+'→'+P.to+', horizon=24h, step=30min)'});showPreview(ranked[0].p)}
+function book(){const s=P.slots[P.sel];const tr=mkTruck(CARGO[P.cargo].type,P.from,0,false);tr.own=true;addMarker(tr);const ship=mkShip({cust:-1,cargo:P.cargo,w:P.w,from:P.from,to:P.to,promised:s.p.arr+15});dispatch(tr,ship,s.p.legs,s.dep,0);
+  S.stats.human++;S.stats.savedMin+=Math.max(0,P.slots[0].dur-s.dur);log('human','human.book',{dep:fmtT(s.dep),from:{n:P.from},to:{n:P.to}},{ref:ship.id,tool:'slots.book('+fmtT(s.dep)+') → '+ship.id});P.booked=true;select(tr)}
+function renderPlan(){const o=(v,l,c)=>'<option value="'+v+'"'+(String(c)===String(v)?' selected':'')+'>'+l+'</option>';
+  let h='<div class="sec"><div class="form"><div><label>'+t('plan.from')+'</label><select data-f="from">'+NODE_IDS.map(n=>o(n,nm(n),P.from)).join('')+'</select></div><div><label>'+t('plan.to')+'</label><select data-f="to">'+NODE_IDS.map(n=>o(n,nm(n),P.to)).join('')+'</select></div><div><label>'+t('plan.cargo')+'</label><select data-f="cargo">'+Object.keys(CARGO).map(c=>o(c,CARGO[c][LANG],P.cargo)).join('')+'</select></div><div><label>'+t('plan.w')+'</label><input type="number" min="1" max="30" data-f="w" value="'+P.w+'"></div><div class="full"><label>'+t('plan.dl')+'</label><select data-f="dl">'+o(0,t('plan.any'),P.dl)+[4,8,12].map(n=>o(n,t('plan.hours',{n}),P.dl)).join('')+'</select></div><button class="btn pri full" data-act="scan">'+t('plan.scan')+'</button></div></div>';
+  if(P.slots){const mx=Math.max(...P.slots.map(s=>s.dur)),mn=Math.min(...P.slots.map(s=>s.dur));
+    h+='<div class="sec"><h3>'+t('plan.chart')+'</h3><div class="slots">'+P.slots.map((s,i)=>'<i data-act="slot" data-id="'+i+'" class="'+(!s.ok?'late':P.top.includes(s)?'best':s.p.wait>1?'wait':'')+(i===P.sel?' sel':'')+'" style="height:'+Math.round(18+(s.dur-mn)/(mx-mn||1)*82)+'%" title="'+fmtT(s.dep)+', '+Math.round(s.dur)+' min"></i>').join('')+'</div><div class="axis">'+[0,12,24,36,47].map(i=>'<span>'+fmtT(P.slots[i].dep)+'</span>').join('')+'</div><div class="mut sm" style="margin-top:8px">'+t('plan.hint')+'</div></div>';
+    const card=(s,i)=>{const d=Math.round(P.slots[0].dur-s.dur),risk=s.p.maxL>.7?'hi':s.p.maxL>.4?'md':'lo',rc={lo:'var(--ok)',md:'var(--wa)',hi:'var(--bad)'}[risk];const co2=Math.round(s.p.km*.85+Math.max(0,s.dur-s.p.free)*.3);
+      return'<div class="opt'+(i===P.sel?' sel':'')+'" data-act="slot" data-id="'+i+'"><div class="row"><div class="g"><b class="t">'+fmtT(s.dep)+dayTag(s.dep)+'</b> <span class="mut">→</span> <b class="t">'+fmtT(s.p.arr)+dayTag(s.p.arr)+'</b></div>'+stHTML(rc,t('plan.risk')+' '+t('risk.'+risk))+'</div><div class="mut sm" style="margin-top:3px">'+Math.round(s.dur)+' '+t('min')+' · '+Math.round(s.p.km)+' '+t('km')+' · '+fp({via:viaOf(s.p.legs)})+' · '+t('plan.co2')+' ≈ '+co2+' '+t('kg')+'</div><div class="sm" style="margin-top:2px;color:var(--tx2)">'+(d>=2?t('plan.save',{n:d}):t('plan.same'))+(s.p.wait>1?' · '+t('plan.wait',{n:Math.round(s.p.wait)}):'')+'</div></div>'};
+    h+='<div class="sec"><h3>'+t('plan.top')+'</h3>'+P.top.map(s=>card(s,P.slots.indexOf(s))).join('');if(P.sel!==null&&!P.top.includes(P.slots[P.sel]))h+=card(P.slots[P.sel],P.sel);
+    h+=P.booked?'<div class="note" style="border-color:var(--ok)">'+t('plan.booked')+'</div>':'<button class="btn pri" style="width:100%;margin-top:4px" data-act="book">'+t('plan.book')+', '+fmtT(P.slots[P.sel].dep)+'</button>';h+='</div>'}
+  return h}
+/* --- agents --- */
+function perfHTML(){const ks=Object.keys(AGENTS).filter(k=>k!=='human'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';let steps=0,errs=0;ks.forEach(k=>{steps+=AGENTS[k].n||0;errs+=pfOf(k).err});
+  const dec=PF.app+PF.rej,reqs=PF.reqOk+PF.reqFail,m=(l,v,u)=>'<div class="m" title="'+t(l+'.d')+'"><small>'+t(l)+'</small><b>'+v+'</b>'+(u&&v!=='–'?'<em>'+u+'</em>':'')+'</div>';
+  let h='<div class="sec"><h3>'+t('pf.title')+'</h3><div class="mt">'+m('pf.task',pc(PF.reqOk,reqs))+m('pf.step',pc(steps-errs,steps))+m('pf.err',steps?(errs/steps*100).toFixed(1)+'%':'–')+m('pf.rec',pc(Math.min(PF.rec,errs),errs))+m('pf.acc',pc(PF.app,dec))+m('pf.eta',PF.etaN?Math.round(PF.etaErr/PF.etaN):'–',t('min'))+m('pf.ont',pc(PF.plOk,PF.pl))+m('pf.edit',pc(PF.edit,PF.app))+'</div><div class="mut sm" style="margin-top:10px">'+t('pf.note')+'</div></div>';
+  h+='<div class="sec"><h3>'+t('pf.by')+'</h3><div class="pt"><span class="h l">'+t('pf.c.ag')+'</span><span class="h">'+t('pf.c.steps')+'</span><span class="h">'+t('pf.c.ok')+'</span><span class="h">'+t('pf.c.err')+'</span><span class="h">'+t('pf.c.esc')+'</span><span class="h">'+t('pf.c.lat')+'</span>'+
+    ks.map(k=>{const a=AGENTS[k],p=pfOf(k),n=a.n||0;return'<span class="l lk" data-act="agf" data-id="'+k+'">'+a[LANG]+'</span><span>'+n+'</span><span>'+pc(n-p.err,n)+'</span><span'+(p.err?' style="color:var(--bad)"':'')+'>'+p.err+'</span><span>'+p.esc+'</span><span>'+(n?(p.lat/n).toFixed(1)+' s':'–')+'</span>'}).join('')+'</div></div>';
+  h+='<div class="sec"><h3>'+t('pf.iss')+'</h3>'+(PF.issues.length?PF.issues.map(i=>'<div class="rw'+(i.ref?' lk" data-act="ref" data-id="'+i.ref:'')+'"><div class="row"><b class="g">'+t(i.k)+'</b><span class="mut sm">'+(i.ref?i.ref+' · ':'')+fmtT(i.t)+'</span></div><div class="sm" style="color:var(--tx2);margin-top:2px">'+AGENTS[i.agent][LANG]+' · '+t(i.res)+'</div></div>').join(''):'<div class="empty">'+t('pf.iss.empty')+'</div>')+'</div>';return h}
+function renderAgents(){const s=S.stats,now=performance.now();
+  let h=(innerWidth<=1040?'<div class="sec"><h3>'+t('left.title')+'</h3><div class="feed nf-in">'+$('#feed').innerHTML+'</div></div>':'')+perfHTML()+'<div class="sec"><h3>'+t('ag.stats')+'</h3><div class="mt">'+metric('ag.msg',s.msg)+metric('ag.tool',s.tool)+metric('ag.aut',s.auto)+metric('ag.hum',s.human)+'</div></div>';
+  h+='<div class="sec"><h3>'+t('ag.lvl')+'</h3>'+[2,3].map(i=>'<div class="lv'+(S.autonomy===i?' on':'')+'"><b>'+t('auto.'+i)+'</b><span>'+t('ag.l'+i)+'</span></div>').join('')+'</div>';
+  h+='<div class="sec"><h3>'+t('ag.guard')+'</h3><ul class="list">'+[1,2,3,4].map(i=>'<li>'+t('ag.g'+i)+'</li>').join('')+'</ul></div>';
+  const mem=Object.keys(S.mem).filter(k=>S.mem[k]>=2);h+='<div class="sec"><h3>'+t('ag.mem')+'</h3>'+(mem.length?'<ul class="list">'+mem.map(k=>'<li>'+t('ag.mem.row',{cor:{e:+k},n:S.mem[k]})+'</li>').join('')+'</ul>':'<div class="empty">'+t('ag.mem.empty')+'</div>')+'</div>';
+  h+='<div class="sec"><h3>'+t('ag.team')+'<span class="mut sm">'+t('ag.msg')+'</span></h3>'+Object.keys(AGENTS).filter(k=>k!=='human').map(k=>{const a=AGENTS[k],on=a.last&&now-a.last<1800;return'<div class="rw"><div class="row"><b class="g">'+a[LANG]+'</b>'+(on?stHTML('var(--ac)',t('st.proc')):'')+'<span class="mut sm">'+(a.n||0)+'</span></div><div class="sm" style="color:var(--tx2);margin-top:2px">'+a['d_'+LANG]+'</div><div class="tools">'+a.tools.join(' · ')+'</div></div>'}).join('')+'</div>';return h}
+function renderPanel(force){const el=$('#panel'),ae=document.activeElement;if(!force&&ae&&ae.classList.contains('ed'))return;if(S.tab==='plan'){if(force)setHTML(el,renderPlan());return}setHTML(el,S.tab==='lead'?renderLead():S.tab==='orders'?renderOrders():S.tab==='disp'?renderDisp():renderAgents())}
+function setTab(tab){S.tab=tab;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('#ptitle').textContent=t('p.'+tab);$('#psub').textContent=t('p.'+tab+'.s');if(tab!=='plan')showPreview(null);$('#panel').scrollTop=0;renderPanel(true)}
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';$$('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('#lang').textContent=LANG==='en'?'العربية':'English';try{localStorage.setItem('masar-lang',LANG)}catch(e){}
+  NODE_IDS.forEach(id=>hubMarks[id]&&hubMarks[id].setTooltipContent(sh(id)));renderLegend();renderFeed();renderRoster();renderKpis();renderSel();const nb=$('#nfbox');if(nb)nb._h='';renderNf();runUI();if(!$('#chat').hidden)chatRender();setTab(S.tab);if(map)setTimeout(()=>map.invalidateSize(),50)}
+/* ============================== UX ============================== */
+function setSpeed(v){S.speed=v;$$('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))}
+function toast(txt,lbl,fn,cls){const box=$('#toasts');if(!box)return;if(cls)$$('.'+cls,box).forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(cls?' '+cls:'');d.innerHTML='<span>'+txt+'</span>'+(lbl?'<button>'+lbl+'</button>':'');if(lbl)d.lastChild.onclick=()=>{d.remove();fn()};box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),6500)}
+function focusShip(id){const tr=S.trucks.find(x=>x.job&&x.job.ship.id===id);if(tr){select(tr);map.panTo(tpos(tr))}return!!tr}
+function toggleFocus(){document.body.classList.toggle('focus');setTimeout(()=>map.invalidateSize(),30)}
+function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
+let lastQ=1,palItems=[],palIdx=0;
+function uxTick(){runUI();srUI();setHTML($('#feedcnt'),S.agf?'<span class="lk" data-act="agf" data-id="">'+t('feed.only',{a:AGENTS[S.agf][LANG]})+' ×</span>':String(S.stats.msg));
+  setHTML($('#incs'),S.incidents.map(i=>'<div class="inc"><span>'+fp({inc:i.kind,edge:i.edge})+'</span><span class="mut">'+t('inc.left',{n:Math.max(0,Math.round(i.t1-S.now))})+'</span><button class="x" data-act="clr" data-id="'+i.kind+'" aria-label="clear">×</button></div>').join(''));
+  if(S.qid>lastQ){lastQ=S.qid;if(S.tab!=='disp'&&S.queue.length)toast(t('toast.q',{n:S.queue.length}),t('toast.review'),()=>setTab('disp'),'tq')}}
+function uxAct(a,id,el,ev){
+  if(a==='ref'){if(!focusShip(id)){const r=S.requests.find(x=>x.id===id);if(!(r&&r.ship&&focusShip(r.ship.id))&&r)setTab('disp')}return true}
+  if(a==='agf'){S.agf=!id||S.agf===id?null:id;renderFeed();renderRoster();uxTick();return true}
+  if(a==='cor'){const ln=edgeLines[+id];map.fitBounds(ln.getBounds(),{padding:[80,80],maxZoom:12});ln.setStyle({weight:9});setTimeout(paintEdges,1400);return true}
+  if(a==='hub'){map.setView(NODES[id].ll,12);return true}
+  if(a==='ff'){const r=el.getBoundingClientRect(),d0=Math.floor(S.now/1440)*1440;let to=d0+Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*1440;if(to<S.now+10)to+=1440;
+    S.ff={to,prev:S.ff?S.ff.prev:(S.speed||2)};S.speed=120;$$('#speed button').forEach(b=>b.classList.remove('on'));toast(t('toast.ff',{tm:fmtT(to)}),null,null,'tf');return true}
+  if(a==='follow'){S.follow=!S.follow;renderSel();return true}
+  if(a==='clr'){const i=S.incidents.find(x=>x.kind===id);if(i)clearIncident(i);uxTick();return true}
+  if(a==='edit'){const q=S.queue.find(x=>x.id===+id);if(q){q.edit=true;renderPanel(true);const ta=$('textarea.ed[data-q="'+id+'"]');if(ta)ta.focus()}return true}
+  if(a==='yesall'){S.queue.slice().reverse().forEach(q=>act(q.id,true));return true}
+  if(a==='srok'){srDecide('approve');return true}
+  if(a==='srback'){srDecide('reject');return true}
+  if(a==='srcancel'){srDecide('cancel');return true}
+  if(a==='srgo'){setTab('disp');return true}
+  if(a==='of'){S.of=id;renderPanel(true);return true}
+  if(a==='ord'){const o=S.orders.find(x=>x.key===id);if(!o)return true;const sp=oShip(o);if(sp&&!sp.done&&focusShip(sp.id))return true;if(sp&&sp.site){map.setView(sp.site,13);if(sp.pinM&&map.hasLayer(sp.pinM))sp.pinM.openTooltip()}else if(o.req)map.setView(NODES[o.req.from].ll,11);return true}
+  if(a==='helpclose'){closeModals();return true}
+  return false}
+function palBuild(){const it=[],A=(label,fn)=>it.push({k:'pal.act',label,fn});
+  ['lead','orders','disp','plan','agents'].forEach(x=>A(t('pal.tab',{x:t('tab.'+x)}),()=>setTab(x)));
+  ['crash','fog','port','surge'].forEach(x=>A(t('scen.'+x),()=>$('[data-scen='+x+']').click()));
+  A(t('pal.theme'),()=>$('#theme').click());A(t('pal.lang'),()=>$('#lang').click());A(t('pal.focus'),toggleFocus);A(t('pal.help'),openHelp);
+  NODE_IDS.forEach(id=>it.push({k:'pal.hub',label:nm(id),key:NODES[id].en+' '+NODES[id].ar,fn:()=>map.setView(NODES[id].ll,12)}));
+  S.trucks.forEach(tr=>{const s=tr.job&&tr.job.ship;it.push({k:'',sub:statTxt(tr),label:tr.id+(s?' · '+s.id+' · '+sh(s.from)+' → '+sh(s.to):' · '+sh(tr.at)),key:s?custName(s.cust):'',fn:()=>{select(tr);map.panTo(tpos(tr))}})});return it}
+function palRender(){const q=$('#palq').value.trim().toLowerCase();const m=palItems.filter(i=>!q||(i.label+' '+(i.key||'')).toLowerCase().includes(q)).slice(0,9);palIdx=Math.min(palIdx,Math.max(0,m.length-1));
+  $('#pall').innerHTML=m.length?m.map((i,n)=>'<div class="pi'+(n===palIdx?' on':'')+'" data-n="'+palItems.indexOf(i)+'"><span>'+i.label+'</span><small>'+(i.sub||t(i.k))+'</small></div>').join(''):'<div class="pi mut">'+t('find.none')+'</div>';return m}
+function openPal(){closeModals();palItems=palBuild();palIdx=0;$('#palq').value='';$('#palq').placeholder=t('find.ph');$('#pal').classList.add('on');palRender();$('#palq').focus()}
+function openHelp(){closeModals();const K=[['Ctrl K','key.search'],['Space','key.pause'],['1 – 4','key.tabs'],['F','key.focus'],['T','key.theme'],['L','key.lang'],['Esc','key.esc'],['?','key.help']];
+  $('#helpbox').innerHTML='<h3>'+t('help.title')+'</h3><ul class="list">'+[1,2,3,4,5].map(i=>'<li>'+t('help.'+i)+'</li>').join('')+'</ul><h3 style="margin-top:18px">'+t('help.keys')+'</h3><div class="keys">'+K.map(k=>'<kbd>'+k[0]+'</kbd><span>'+t(k[1])+'</span>').join('')+'</div><button class="btn pri" style="margin-top:20px" data-act="helpclose">'+t('help.close')+'</button>';
+  $('#help').classList.add('on');try{localStorage.setItem('masar-seen','1')}catch(e){}}
+function uxInit(){map.on('dragstart',()=>{if(S.follow){S.follow=false;renderSel()}});
+  $('#palq').addEventListener('input',()=>{palIdx=0;palRender()});
+  document.addEventListener('input',ev=>{const ta=ev.target;if(ta.id==='srnote'){S.srNote=ta.value;return}if(ta.classList&&ta.classList.contains('ed')){const q=S.queue.find(x=>x.id===+ta.dataset.q);if(q)q.text=ta.value}});
+  document.addEventListener('keydown',ev=>{const k=ev.key,typing=/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName);
+    if((ev.ctrlKey||ev.metaKey)&&k.toLowerCase()==='k'){ev.preventDefault();openPal();return}
+    if(k==='Escape'){if($('.modal.on'))closeModals();else if(typing)ev.target.blur();else select(null);return}
+    if($('#pal').classList.contains('on')){const m=palRender();if(k==='ArrowDown'||k==='ArrowUp'){ev.preventDefault();palIdx=(palIdx+(k==='ArrowDown'?1:-1)+m.length)%Math.max(1,m.length);palRender()}else if(k==='Enter'&&m[palIdx]){closeModals();m[palIdx].fn()}return}
+    if(typing||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    if(k===' '){ev.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(S.speed){S.prevSpeed=S.ff?S.ff.prev:S.speed;S.ff=null;setSpeed(0)}else setSpeed(S.prevSpeed||2)}
+    else if(k>='1'&&k<='5')setTab(['lead','orders','disp','plan','agents'][+k-1]);
+    else if(k==='/'){ev.preventDefault();openPal()}else if(k==='f'||k==='F')toggleFocus();else if(k==='t'||k==='T')$('#theme').click();else if(k==='l'||k==='L')$('#lang').click();else if(k==='?')openHelp()});
+  let seen='1';try{seen=localStorage.getItem('masar-seen')}catch(e){}if(!seen)openHelp()}
+/* events */
+document.addEventListener('click',ev=>{if(ev.target.classList.contains('modal')){closeModals();return}
+  const el=ev.target.closest('[data-act],[data-tab],[data-scen],.pi[data-n],#auto button,#speed button,#lang,#theme,#find,#helpb,#focusb');if(!el)return;
+  if(el.id==='find'){openPal();return}if(el.id==='helpb'){openHelp();return}if(el.id==='focusb'){toggleFocus();return}
+  if(el.classList.contains('pi')){const i=palItems[+el.dataset.n];closeModals();if(i)i.fn();return}
+  if(el.dataset.act&&uxAct(el.dataset.act,el.dataset.id,el,ev))return;
+  if(el.id==='lang'){LANG=LANG==='en'?'ar':'en';applyLang();return}
+  if(el.id==='theme'){THEME=THEME==='dark'?'light':'dark';applyTheme();return}
+  if(el.dataset.tab){setTab(el.dataset.tab);return}
+  if(el.parentElement.id==='auto'){S.autonomy=+el.dataset.v;$$('#auto button').forEach(b=>b.classList.toggle('on',b===el));renderPanel(true);return}
+  if(el.parentElement.id==='speed'){S.ff=null;S.speed=+el.dataset.v;$$('#speed button').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el.dataset.scen){const k=el.dataset.scen;if(k==='clear')S.incidents.slice().forEach(i=>clearIncident(i));else if(k==='surge'){for(let i=0;i<4;i++)newRequest();setTab('disp')}else if(k==='crit'){newRequest('critical');setTab('orders')}else addIncident(k);return}
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==='yes'||a==='no')act(+id,a==='yes');else if(a==='newreq'){newRequest();renderPanel(true)}else if(a==='unsel')select(null)
+  else if(a==='focus'){const tr=S.trucks.find(x=>x.job&&x.job.ship.id===id);if(tr){select(tr);map.panTo(tpos(tr))}}
+  else if(a==='scan'){scan();renderPanel(true)}else if(a==='slot'){P.sel=+id;P.booked=false;showPreview(P.slots[P.sel].p);renderPanel(true)}else if(a==='book'){book();renderPanel(true)}});
+document.addEventListener('change',ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(!f)return;P[f]=f==='w'||f==='dl'?+ev.target.value:ev.target.value;if(f!=='w'){P.slots=null;showPreview(null);if(P.from===P.to)P.to=NODE_IDS.find(n=>n!==P.from);renderPanel(true)}});
+/* ============================== LOOP ============================== */
+function seedWorld(){const types=['box','container','container','flatbed','reefer','tanker','box','container','flatbed','reefer'];
+  for(let i=0;i<42;i++){const tr=mkTruck(types[i%types.length],wpick(),i%4,true);assignBg(tr,true)}
+  [['box','IND'],['box','PK'],['box','SAJ'],['container','PK'],['container','HM'],['container','KFK'],['container','SAIF'],['reefer','HM'],['reefer','SAIF'],['reefer','IND'],['flatbed','IND'],['flatbed','SAJ'],['flatbed','HM'],['tanker','HM'],['tanker','SAJ'],['tanker','IND']].forEach((x,i)=>mkTruck(x[0],x[1],i%4,false));
+  seedInception();
+  S.nextSent=S.now+3;S.nextReq=S.now+2;S.nextIns=S.now+12;S.nextTick5=S.now;S.timers.push({at:S.now+1,fn:()=>addIncident('crash')})}
+/* The six shipments on the road in the Inception Project (active_shipments.csv), placed at their last hub passed. Promised times keep each one's lead or lag from the data. */
+function edgeBetween(a,b){return EDGES.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a))}
+function seedInception(){
+  const D=[['SHP-2041',9,'general',7,'CITY','SAJ',['CITY','IND','SAIF','SAJ'],'TRK-12','box',0],['SHP-2042',5,'chilled',11,'MLH','HM',['SAJ','HM'],'TRK-08','reefer',14],['SHP-2043',6,'chem',16,'HM','IND',['HM','SAIF','IND'],'TRK-14','tanker',0],
+    ['SHP-2044',2,'steel',20,'SAJ','KFK',['DHD','KFK'],'TRK-13','flatbed',-18],['SHP-2045',1,'chilled',8,'KFK','MDM',['MLH','MDM'],'TRK-09','reefer',10],['SHP-2046',4,'container',24,'PK','KFK',['SAJ','DHD','KFK'],'TRK-15','container',16]];
+  for(const d of D){const hubs=d[6],tr=mkTruck(d[8],hubs[0],D.indexOf(d)%4,false);tr.id=d[7];
+    const legs=[];for(let k=1;k<hubs.length;k++)legs.push({e:edgeBetween(hubs[k-1],hubs[k]),from:hubs[k-1],to:hubs[k],wait:0,tt:0});
+    const site=mkSite(d[5]),lm=mkLm(d[5],site);legs.push(lmLeg(lm));
+    const ship=mkShip({cust:d[1],cargo:d[2],w:d[3],from:d[4],to:d[5],promised:0,site,seed:1,pri:{'SHP-2043':'critical','SHP-2041':'express','SHP-2045':'express'}[d[0]]||'normal'});ship.id=d[0];ship.picked=true;
+    dispatch(tr,ship,legs,S.now,0);ship.promised=Math.round(ship.eta+(d[9]||5));S.orders.push({key:ship.id,ship})}
+  S.sh=2047}
+let lastT=0,lastUI=0,lastRoster=0;
+function frame(ts){requestAnimationFrame(frame);const dtR=Math.min(.1,(ts-lastT)/1000||0);lastT=ts;
+  if(S.speed>0){let dt=dtR*S.speed;while(dt>0){const d=Math.min(dt,.5);S.now+=d;dt-=d;for(const tr of S.trucks){if(tr.job)move(tr,d);else if(tr.bg&&S.now>tr.dwell)assignBg(tr)}}
+    if(S.now>=S.nextTick5){S.nextTick5=S.now+4;EDGES.forEach(e=>e.noise=Math.max(-.05,Math.min(.09,e.noise+(rnd()-.5)*.04)));S.incidents.slice().forEach(i=>{if(S.now>=i.t1)clearIncident(i)});paintEdges()}
+    if(S.now>=S.nextSent){S.nextSent=S.now+5;sentinel()}
+    if(S.now>=S.nextReq){S.nextReq=S.now+38+rnd()*40;if(!S.ff)newRequest()}
+    if(S.now>=S.nextIns){S.nextIns=S.now+60;log('ins','ins.pub',{n:insights().length},{tool:'twin.aggregate(window=60min) → kpi.compute()'})}
+    for(const tm of S.timers.slice())if(S.now>=tm.at){S.timers.splice(S.timers.indexOf(tm),1);tm.fn()}
+    track();if(S.brain==='silk'&&!S.cyc&&S.now>=S.nextCycle)srMaybeStart()
+    for(const tr of S.trucks){const p=tpos(tr),o=tr._p;tr.m.setLatLng(p);if(o&&Math.abs(p[1]-o[1])>2e-6)tr.el.classList.toggle('flip',p[1]<o[1]);tr._p=p;
+      const st=tstat(tr);if(tr._c!==st){tr._c=st;tr.el.style.setProperty('--tc',TCOL[st]);tr.el.classList.toggle('idle',st==='idle'||st==='sched')}}
+    if(S.sel&&S.sel.job&&selLine&&ts-lastUI>650)redrawSel()}
+  if(S.ff&&S.now>=S.ff.to){const p=S.ff.prev;S.ff=null;setSpeed(p)}
+  if(S.follow&&S.sel)map.panTo(tpos(S.sel),{animate:false});
+  $('#clock').textContent=fmtT(S.now);
+  if(ts-lastRoster>350){lastRoster=ts;renderRoster()}
+  if(ts-lastUI>700){lastUI=ts;renderKpis();renderPanel(false);renderSel();uxTick()}}
+/* tracking: pickup and out-for-delivery events, drop-off pins, plan expiry */
+const PINS=[];
+function pinIcon(col,done){return L.divIcon({className:'pin',html:'<svg viewBox="0 0 22 28"><path d="M11 27s9-9.2 9-15.5A9 9 0 0 0 2 11.5C2 17.8 11 27 11 27z" fill="'+col+'" stroke="#fff" stroke-width="1.6"/>'+(done?'<path d="M7 11.5l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="11" cy="11.5" r="3.2" fill="#fff"/>')+'</svg>',iconSize:[22,28],iconAnchor:[11,27]})}
+function track(){
+  for(const tr of S.trucks){const j=tr.job;if(!j||j.ship.bg)continue;const s=j.ship;
+    if(s.site&&!s.pinM&&map){s.pinM=L.marker(s.site,{icon:pinIcon('#6b9bff',0),keyboard:false}).addTo(map);s.pinM.bindTooltip(()=>s.id+(s.req?' ('+s.req.id+')':'')+' · '+siteName(s)+(s.doneAt?' · '+oStat({ship:s})[1]+' '+fmtT(s.doneAt):''),{direction:'top',offset:[0,-24],className:'trk-tip'});s.pinM.on('click',()=>select(tr));PINS.push(s)}
+    if(!s.picked&&S.now>=j.startAt&&j.li>=j.pick){s.picked=true;notify('pick',{id:s.id,from:{n:s.from},truck:tr.id,site:siteName(s)},s.id)}
+    const l=j.legs[j.li];if(l&&l.e.lm&&!s.lmN){s.lmN=true;notify('lm',{id:s.id,hub:{n:s.to},site:siteName(s),km:l.e.km.toFixed(1)},s.id)}}
+  for(const s of PINS.slice())if(s.doneAt&&S.now-s.doneAt>600){s.pinM.remove();PINS.splice(PINS.indexOf(s),1)}
+  const dn=PINS.filter(x=>x.doneAt);while(dn.length>30){const x=dn.shift();x.pinM.remove();PINS.splice(PINS.indexOf(x),1)}
+  for(const q of S.queue.slice())if(q.type==='plan'&&S.now-q.at>120&&Date.now()-(q.real||0)>90000){S.queue.splice(S.queue.indexOf(q),1);const r=q.req;r.truck.res=false;r.status='exp';log('orch','orch.expire',{id:r.id},{ref:r.id,tool:'hitl.timeout(120 min) → release '+r.truck.id});notify('exp',{id:r.id,truck:r.truck.id},null,NODES[r.from].ll);renderPanel(true)}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#nfb');const box=$('#nfbox');
+  if(b){box.hidden=!box.hidden;if(!box.hidden){renderNf();setTimeout(()=>{S.nf.forEach(n=>n.seen=true);const c=$('#nfcnt');if(c)c.hidden=true},1500)}return}
+  const nb=ev.target.closest('[data-nf]');if(nb){if(nb.dataset.nf==='read'){S.nf.forEach(n=>n.seen=true);box._h='';renderNf()}else{const n=S.nf[+nb.dataset.k];if(n)nfGo(n)}return}
+  if(box&&!box.hidden&&!ev.target.closest('#nfbox'))box.hidden=true});
+/* ---- orders view ---- */
+const oShip=o=>o.ship||(o.req&&o.req.ship)||null;
+function oCls(o){const sp=oShip(o),r=o.req;if(sp){if(sp.done)return sp.doneOk?'done':'issue';const tr=sp.truck;return tr&&tr.job&&tr.job.ship===sp&&sp.delay>8?'issue':'moving'}
+  return r.status==='proc'||r.status==='retry'||r.status==='queued'||r.status==='srplan'?'moving':r.status==='wait'?'wait':'issue'}
+function oStat(o){const sp=oShip(o),r=o.req;
+  if(sp){if(sp.done){const n=Math.round(sp.doneAt-sp.promised);return sp.doneOk?['var(--ok)',t('os.done')]:['var(--bad)',t('os.donelate',{n})]}
+    const tr=sp.truck;if(tr&&tr.job&&tr.job.ship===sp){const st=tstat(tr),lg=tr.job.legs[tr.job.li];
+      if(st==='sched')return['var(--mu)',t('os.sched',{tm:fmtT(tr.job.startAt)})];if(st==='pick')return['var(--ac)',t('os.pick')];if(st==='hold')return['var(--wa)',t('os.hold')];
+      if(st==='late')return['var(--bad)',t('os.late',{n:Math.round(sp.delay)})];return['var(--ok)',t(lg&&lg.e.lm?'os.lm':'os.transit')]}
+    return['var(--mu)',t('os.transit')]}
+  if(r.status==='proc'&&!(S.curJob&&S.curJob.req===r)){const k=JOBS.findIndex(x=>x.req===r);if(k>=0)return['var(--mu)',t('os.qpos',{n:k+1})]}
+  return[{proc:'var(--ac)',wait:'var(--wa)',retry:'var(--mu)',fail:'var(--bad)',rej:'var(--bad)',exp:'var(--wa)',queued:'var(--mu)',srplan:'#a78bfa',blocked:'var(--bad)'}[r.status]||'var(--mu)',t('os.'+r.status)]}
+function oIssue(o){const sp=oShip(o),r=o.req,x=[];
+  if(sp&&sp.issue)x.push(t('o.iss.delay',{cor:sp.issue}));if(sp&&sp.rer)x.push(t('o.iss.rer',{n:sp.rer}));
+  if(r&&r.pri==='critical'&&!(sp&&sp.done)&&(r.status==='wait'||r.status==='srplan'))x.push(t('o.iss.crit'));if(!sp&&r){if(r.status==='blocked'&&r.reason)x.push(esc(r.reason));else if(r.status==='fail'||r.status==='retry')x.push(t('iss.fleet'));else if(r.status==='rej')x.push(t('iss.rej'));
+    else if(r.status==='wait'&&r.best&&(CARGO[r.cargo].haz||r.deadline-r.best.main.arr<20))x.push(t('o.iss.guard'))}
+  return x.join(', ')}
+function oTime(o){const sp=oShip(o),r=o.req;if(sp){if(sp.done)return t('o.deliv',{tm:fmtT(sp.doneAt),prom:fmtT(sp.promised)});return t('o.eta',{eta:fmtT(sp.eta),prom:fmtT(sp.promised)})}return t('o.dl',{dl:fmtT(r.deadline)})}
+function renderOrders(){const c={all:S.orders.length,moving:0,wait:0,issue:0,done:0,crit:0};S.orders.forEach(o=>{c[oCls(o)]++;const sp=oShip(o);if(((sp&&sp.pri)||(o.req&&o.req.pri))==='critical'&&!(sp&&sp.done))c.crit++});
+  let h='<div class="sec"><div class="mt">'+metric('o.total',c.all)+metric('o.moving',c.moving)+metric('o.wait',c.wait)+metric('o.issue',c.issue)+'</div><div class="ofl">'+
+    ['all','crit','moving','wait','issue','done'].map(k=>'<button data-act="of" data-id="'+k+'" class="'+(S.of===k?'on':'')+'">'+t(k==='all'?'o.all':'o.'+k)+' '+c[k]+'</button>').join('')+'</div></div><div class="sec">';
+  const L=S.orders.filter(o=>{const sp=oShip(o),pr=(sp&&sp.pri)||(o.req&&o.req.pri);return S.of==='all'||(S.of==='crit'?pr==='critical'&&!(sp&&sp.done):oCls(o)===S.of)}).slice(0,60);
+  if(!L.length)h+='<div class="empty">'+t('o.empty')+'</div>';
+  L.forEach(o=>{const sp=oShip(o),r=o.req,st=oStat(o),iss=oIssue(o),cu=sp?sp.cust:r.cust,from=sp?sp.from:r.from,to=sp?sp.to:r.to;
+    h+='<div class="rw lk" data-act="ord" data-id="'+o.key+'"><div class="row"><b>'+(sp?sp.id:r.id)+'</b>'+priB(sp?sp.pri:r.pri)+'<span class="mut sm g">'+(r&&sp?r.id+' · ':'')+custName(cu)+'</span>'+stHTML(st[0],st[1])+'</div>'+
+      '<div class="sm" style="margin-top:3px;color:var(--tx2)">'+sh(from)+' → '+(sp&&sp.site?siteName(sp):sh(to))+' · '+(sp?sp.w:r.w)+' '+t('t')+' '+CARGO[sp?sp.cargo:r.cargo][LANG]+'</div><div class="mut sm">'+oTime(o)+'</div>'+
+      (iss?'<div class="sm" style="color:var(--bad);margin-top:2px">'+iss+'</div>':'')+'</div>'});
+  const oc=$('#ocnt');if(oc){oc.hidden=!c.issue;oc.textContent=c.issue}return h+'</div>'}
+/* ---- start / stop / reset ---- */
+function runUI(){if(S.speed>0)S.started=true;const b=$('#runb');if(b){const k=S.speed>0?'run.stop':'run.start';b.dataset.i=k;b.textContent=t(k);b.classList.toggle('pri',!(S.speed>0))}const o=$('#startov');if(o)o.hidden=S.started;
+  const oc=$('#ocnt');if(oc&&S.tab!=='orders'){let n=0;S.orders.forEach(x=>{if(oCls(x)==='issue')n++});oc.hidden=!n;oc.textContent=n}}
+function toggleRun(){if(S.speed>0){S.prevSpeed=S.speed;S.ff=null;setSpeed(0)}else setSpeed(S.prevSpeed||2);runUI()}
+/* ---- chat with the SAER agent on SilkRunner, through the Vercel function /api/chat ---- */
+const CHAT={sid:null,busy:false,msgs:[]};
+const chatCode=(()=>{try{return new URLSearchParams(location.search).get('code')||''}catch(e){return''}})();
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function chatState(){const L0=LANG;LANG='en';try{const k=kpiData();return{time:fmtT(S.now),running:S.speed>0,autonomy:S.autonomy===3?'auto':'approve',trucks_moving:k.moving,on_time_pct:k.ontime,network_load_pct:k.load,
+  incidents:S.incidents.map(i=>({what:t('inc.'+i.kind,{cor:{e:i.edge}}),ends:fmtT(i.t1)})),
+  awaiting_approval:S.queue.map(q=>q.type==='plan'?{type:'dispatch plan',ref:q.req.id,customer:custName(q.req.cust)}:{type:q.type==='notice'?'delay notice':'reroute',ref:q.ship.id}),
+  orders:S.orders.slice(0,30).map(o=>{const sp=oShip(o),r=o.req;const rk=sp&&sp.truck&&sp.truck.job&&sp.truck.job.ship===sp?routeRisk({legs:sp.truck.job.legs.slice(sp.truck.job.li),t0:S.now},!!CARGO[sp.cargo].haz):null;return{id:sp?sp.id:r.id,priority:(sp&&sp.pri)||(r&&r.pri)||'normal',route_risk:rk?rk.score+' '+rk.level+' ('+riskTxt(rk)+')':null,request:r?r.id:null,customer:custName(sp?sp.cust:r.cust),cargo:CARGO[sp?sp.cargo:r.cargo].en,weight_t:sp?sp.w:r.w,
+    from:nm(sp?sp.from:r.from),drop_off:sp&&sp.site?siteName(sp)+' ('+sp.site.join(', ')+')':nm(sp?sp.to:r.to),truck:sp&&sp.truck?sp.truck.id:null,status:oStat(o)[1],times:oTime(o),issue:oIssue(o)||null}}),
+  recent_events:S.nf.slice(0,15).map(n=>fmtT(n.t)+' '+t('nf.'+n.kind,n.p))}}finally{LANG=L0}}
+function chatRender(){const m=$('#chm');if(!m)return;$('#chi').placeholder=t('chat.ph');
+  m.innerHTML=CHAT.msgs.length?CHAT.msgs.map(x=>'<div dir="auto" class="msg '+x.r+(x.err?' e':'')+'">'+esc(x.text||(x.r==='a'?'…':''))+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div>').join(''):
+    '<div class="empty">'+esc(t('chat.empty'))+'</div><div class="sug">'+['chat.q1','chat.q2','chat.q3'].map(k=>'<button type="button" data-chq="'+k+'">'+esc(t(k))+'</button>').join('')+'</div>';m.scrollTop=m.scrollHeight}
+async function chatSend(q){q=String(q||'').trim();if(!q||CHAT.busy)return;CHAT.busy=true;CHAT.msgs.push({r:'u',text:q});const a={r:'a',text:'',note:t('chat.wait')};CHAT.msgs.push(a);chatRender();$('#chs').disabled=true;
+  try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','x-saer-code':chatCode},body:JSON.stringify({message:q,session_id:CHAT.sid,state:chatState()})});
+    if(!res.ok||!res.body){let j={};try{j=await res.json()}catch(e){}a.err=1;a.note='';
+      a.text=j.code==='not_configured'?t('chat.nocfg'):j.code==='forbidden_code'?t('chat.code'):res.status===429?t('chat.busy'):(res.status===404||res.status===405)?t('chat.offline'):t('chat.err',{s:res.status+(j.code?' '+j.code:'')});return}
+    const sid=res.headers.get('X-Session-ID');if(sid)CHAT.sid=sid;
+    const rd=res.body.getReader(),dec=new TextDecoder();let buf='',delta='';
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+      while((k=buf.indexOf('\n\n'))>=0){const blk=buf.slice(0,k);buf=buf.slice(k+2);
+        for(const line of blk.split('\n')){if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5).trim())}catch(e){continue}
+          if(ev.session_id&&!CHAT.sid)CHAT.sid=String(ev.session_id);
+          if(ev.type==='step_start')a.note=t('chat.step',{s:ev.step_name||''});
+          else if(ev.type==='step_content_delta'&&!ev.parent_step_name){delta+=ev.content||'';a.text=delta}
+          else if(ev.type==='streaming_content'&&ev.content){a.text=ev.content}
+          else if(ev.type==='error'){a.err=1;a.text=(a.text?a.text+'\n\n':'')+t('chat.err',{s:ev.content||''})}
+          else if(ev.type==='stream_timeout')a.note=t('chat.timeout');
+          chatRender()}}}
+    if(!a.text){a.err=1;a.text=t('chat.empty2')}a.note=''}
+  catch(e){a.err=1;a.note='';a.text=t('chat.offline')}
+  finally{CHAT.busy=false;$('#chs').disabled=false;chatRender()}}
+document.addEventListener('click',ev=>{const el=ev.target.closest('#runb,#startb2,#resetb,#chatb,#chatx,[data-chq]');if(!el)return;
+  if(el.id==='runb'||el.id==='startb2')toggleRun();else if(el.id==='resetb')location.reload();
+  else if(el.id==='chatb'){const c=$('#chat');c.hidden=!c.hidden;if(!c.hidden){chatRender();$('#chi').focus()}}else if(el.id==='chatx')$('#chat').hidden=true;
+  else if(el.dataset.chq)chatSend(t(el.dataset.chq))});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='chf')return;ev.preventDefault();const i=$('#chi');const q=i.value;i.value='';chatSend(q)});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='chi'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();$('#chf').requestSubmit()}});
+/* ==== Route risk: 0-100 from incidents, congestion, urban exposure (hazmat), truck-ban waits, recurring slowdowns, length ==== */
+const URBAN=new Set(EDGES.filter(e=>e.u>=.8).map(e=>e.i));
+function routeRisk(p,haz){const legs=(p.legs||[]).filter(l=>!l.e.lm);const km=legs.reduce((a,l)=>a+l.e.km,0)||1;let r=0,maxL=0,urb=0,wait=0;const f=[];let tm=p.t0==null?S.now:p.t0;
+  for(const l of legs){const w=l.e.km/km,L=Math.min(1,l.L!=null?l.L:edgeLoad(l.e,tm,true));maxL=Math.max(maxL,L);r+=w*L*40;
+    if(URBAN.has(l.e.i)){urb+=l.e.km;r+=w*(haz?45:12)}
+    if(S.incidents.some(i=>i.edges.includes(l.e.i)&&tm<i.t1)){r+=28;f.push(['risk.inc',{cor:{e:l.e.i}}])}
+    if(l.wait>1){wait+=l.wait;r+=6}if(S.mem[l.e.i]>=2){r+=6;f.push(['risk.mem',{cor:{e:l.e.i}}])}tm+=(l.wait||0)+(l.tt||l.e.min);}
+  r+=Math.min(10,km/15);if(maxL>.7)f.push(['risk.heavy',{n:pct(maxL)}]);if(haz&&urb>0)f.push(['risk.urban',{n:Math.round(urb)}]);if(wait>1)f.push(['risk.wait',{n:Math.round(wait)}]);
+  const score=Math.max(0,Math.min(100,Math.round(r)));return{score,level:score<35?'low':score<60?'medium':'high',f:f.slice(0,3)}}
+const riskTxt=k=>k.f.length?k.f.map(x=>t(x[0],x[1])).join('; '):t('risk.none');
+const riskChip=k=>stHTML(k.level==='low'?'var(--ok)':k.level==='medium'?'var(--wa)':'var(--bad)',t('risk.lbl')+' '+k.score+' · '+t('risk.'+k.level));
+// candidate routes for one trip: fastest, avoid the slowest leg, avoid incidents, avoid urban roads (hazmat or critical)
+function riskRoutes(from,req,t0,haz,careful){const base=planTo(from,req,t0);if(!base)return[];const out=[{avoid:null,p:base}];
+  const add=av=>{if(!av||!av.size)return;const p=planTo(from,req,t0,av);if(p&&!out.some(x=>sig(x.p.legs)===sig(p.legs)))out.push({avoid:av,p})};
+  let worst=base.legs[0];base.legs.forEach(l=>{if(l.tt+l.wait>worst.tt+worst.wait)worst=l});if(worst)add(new Set([worst.e.i]));
+  add(new Set(S.incidents.flatMap(i=>i.edges)));if(haz||careful)add(new Set(URBAN));
+  out.forEach(x=>x.risk=routeRisk(x.p,haz));return out}
+// local rule: hazmat and critical take the safest route that is at most 15 min slower; others switch only away from a high-risk route for at most 5 min
+function pickSafe(routes,deadline,careful){const fast=routes[0];if(!fast)return null;let best=fast;
+  for(const x of routes){if(x.p.arr>deadline&&x!==fast)continue;const extra=x.p.arr-fast.p.arr;
+    if(careful?extra<=15&&x.risk.score<best.risk.score:fast.risk.level==='high'&&extra<=5&&x.risk.score<best.risk.score-10)best=x}
+  return best}
+/* ==== SilkRunner decision cycles: the simulator computes options, SAER Planning on SilkRunner decides ==== */
+function riskEdge(tr){const j=tr.job;let w=null,wl=-1;for(let i=j.li;i<j.legs.length;i++){if(j.legs[i].e.lm)continue;const L=edgeLoad(j.legs[i].e,S.now,true);if(L>wl){wl=L;w=j.legs[i].e}}
+  if(!w)for(let i=j.legs.length-1;i>=0;i--)if(!j.legs[i].e.lm){w=j.legs[i].e;break}return w}
+const viaTxt=legs=>{const v=viaOf(legs).map(x=>NODES[x].s_en||NODES[x].en);return v.length?'via '+v.join(', '):'direct'};
+function srReqOptions(req,taken,ids){const type=CARGO[req.cargo].type;
+  const cand=S.trucks.filter(x=>!x.bg&&!x.own&&!x.job&&!x.res&&!taken.has(x.id)&&x.type===type&&x.cap>=req.w)
+    .map(x=>({x,p:x.at===req.from?{dur:0,legs:[],arr:S.now}:plan(x.at,req.from,S.now)})).filter(c=>c.p).sort((a,b)=>a.p.dur-b.p.dur).slice(0,2);
+  const opts=[];
+  for(const c of cand){const tr=c.x,slots=[];
+    for(let i=0;i<7;i++){const dep=S.now+i*30,dead=tr.at===req.from?{legs:[],arr:dep}:plan(tr.at,req.from,dep);if(!dead)continue;const main=planTo(req.from,req,dead.arr+8);if(main)slots.push({dep,dead,main,total:main.arr-dep})}
+    if(!slots.length)continue;const best=slots.reduce((a,b)=>b.total<a.total?b:a);const pick=[slots[0]];if(best!==slots[0])pick.push(best);const haz=!!CARGO[req.cargo].haz;
+    for(const x of riskRoutes(req.from,req,best.dead.arr+8,haz,haz||req.pri==='critical').slice(1))if(pick.length<5)pick.push({dep:best.dep,dead:best.dead,main:x.p,total:x.p.arr-best.dep});
+    for(const o of pick){const id='O'+(++ids.n),rk=routeRisk(o.main,haz);opts.push({id,tr,dep:o.dep,main:o.main,risk:rk,pub:{option_id:id,truck:tr.id,truck_type:TYPES[tr.type].en,truck_at:NODES[tr.at].en,risk_score:rk.score,risk_level:rk.level,risk_factors:riskTxt(rk),
+      depart:fmtT(o.dep),to_pickup_min:Math.round(o.dead.arr-o.dep),arrive:fmtT(o.main.arr),total_min:Math.round(o.total),route:viaTxt(o.main.legs),km:Math.round(o.main.km),
+      margin_min:Math.round(req.deadline-o.main.arr),restriction_wait_min:Math.round(o.main.wait),max_road_load_pct:pct(o.main.maxL)}})}}
+  return opts}
+function srRiskOptions(tr,ids){const j=tr.job,s=j.ship,li=j.li,cur=j.legs[li];const lmL=j.legs[j.legs.length-1].e.lm?j.legs[j.legs.length-1]:null,roadEnd=j.legs.length-(lmL?1:0);const out=[];
+  if(cur&&!cur.e.lm&&li>=j.pick&&li<roadEnd-1){const e=cur.e,tNext=S.now+e.min*1.2*tfac(edgeLoad(e,S.now,true))*(1-j.prog/e.km);const w=riskEdge(tr);
+    const incE=S.incidents.flatMap(i=>i.edges);for(const avoid of [null,w?new Set([w.i]):null,incE.length?new Set(incE):null]){if(avoid===null&&out.length)continue;const alt=lmAdd(plan(cur.to,s.to,tNext,avoid||undefined),lmL&&lmL.e);if(!alt)continue;const legs=alt.legs.concat(lmL?[lmL]:[]);
+      if(sig(legs)===sig(j.legs.slice(li+1))||out.some(o=>sig(o.legs)===sig(legs)))continue;const save=Math.round(eta(tr)-alt.arr);if(save<1)continue;
+      const id='R'+(++ids.n);const rk=routeRisk(alt,!!CARGO[s.cargo].haz);out.push({id,legs,li,save,pub:{option_id:id,route:viaTxt(alt.legs),new_arrival:fmtT(alt.arr),saves_min:save,risk_score:rk.score,risk_level:rk.level,risk_factors:riskTxt(rk)}})}}
+  return out}
+function srMaybeStart(){const reqs=S.orders.filter(o=>o.req&&o.req.status==='queued').map(o=>o.req).reverse().sort((a,b)=>(PRI_ORDER[a.pri]??2)-(PRI_ORDER[b.pri]??2)).slice(0,6);
+  const trs=S.trucks.filter(x=>x.job&&!x.job.ship.bg&&x.job.ship.srRisk&&!x.job.ship.srDone&&!x.job.ship.done).slice(0,4);
+  if(!reqs.length&&!trs.length){S.nextCycle=S.now+10;return}srStart(reqs,trs)}
+async function srStart(reqs,trs){const ids={n:0},taken=new Set(),c={n:++S.cycN,reqs,ships:trs.map(x=>x.job.ship),opts:{},ropts:{},status:'start',real:Date.now(),t0:S.now};S.cyc=c;
+  const L0=LANG;LANG='en';let state;try{
+    state={mode:'PLAN',cycle:c.n,time:fmtT(S.now),incidents:S.incidents.map(i=>({what:t('inc.'+i.kind,{cor:{e:i.edge}}),ends:fmtT(i.t1)})),
+      rules:{departure_options:'given per request; times already include travel to pickup, 8 min loading, the main trip and the last mile',reroute_min_saving_min:4,escalate:['hazmat','margin under 20 min','missed deadline','delay over 45 min','hazmat shipment delayed','any critical order'],priorities:'critical before express before normal; critical orders are always escalated',risk:'risk_score 0-100 per option from incidents, congestion, urban roads with hazmat, truck-ban waits and recurring slowdowns; hazmat and critical take the lowest risk_score that meets the deadline and is at most 15 min slower than the fastest; others take the fastest unless its risk_level is high and a lower-risk option is at most 5 min slower; escalate any chosen option with risk_level high'},
+      requests:reqs.map(r=>{const o=srReqOptions(r,taken,ids);c.opts[r.id]={};o.forEach(x=>c.opts[r.id][x.id]=x);
+        return{request_id:r.id,priority:r.pri||'normal',customer:custName(r.cust),channel:CHAN[r.ch][0],cargo_class:r.cargo,cargo:CARGO[r.cargo].en,hazmat:!!CARGO[r.cargo].haz,hazmat_permit:r.permit,weight_t:r.w,
+          weight_limit_t:TYPES[CARGO[r.cargo].type].cap,required_truck_type:TYPES[CARGO[r.cargo].type].en,from:NODES[r.from].en,to:NODES[r.to].en,
+          gate_booking:(isPort(r.from)||isPort(r.to))?'confirmed':'not required',drop_off:t('site',{cust:{c:r.cust},hub:{n:r.to}}),deadline:fmtT(r.deadline),options:o.map(x=>x.pub)}}),
+      at_risk:trs.map(tr=>{const s=tr.job.ship,o=srRiskOptions(tr,ids);c.ropts[s.id]={};o.forEach(x=>c.ropts[s.id][x.id]=x);const w=riskEdge(tr);
+        const crk=routeRisk({legs:tr.job.legs.slice(tr.job.li),t0:S.now},!!CARGO[s.cargo].haz);return{order_id:s.id,priority:s.pri||'normal',current_route_risk:crk.score,current_route_factors:riskTxt(crk),customer:custName(s.cust),cargo:CARGO[s.cargo].en,hazmat:!!CARGO[s.cargo].haz,truck:tr.id,promised:fmtT(s.promised),expected:fmtT(s.eta),delay_min:Math.round(s.eta-s.promised),
+          cause:S.incidents.find(i=>w&&i.edges.includes(w.i))?t('inc.'+S.incidents.find(i=>i.edges.includes(w.i)).kind,{cor:{e:w.i}}):(w?'congestion on '+corName(w.i):'congestion'),options:o.map(x=>x.pub)}})}
+  }finally{LANG=L0}
+  reqs.forEach(r=>r.status='srplan');srHold(true);
+  log('silk','sr.start',{n:c.n,r:reqs.length,k:trs.length},{tool:'issues.create(flow=SAER Planning, cycle '+c.n+')'});notify('srstart',{n:c.n,r:reqs.length,k:trs.length});renderPanel(true);
+  try{const res=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json','x-saer-code':chatCode},body:JSON.stringify({cycle:c.n,state})});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok){if(j.code==='not_configured'){srFail(c,t('sr.nocfg'));srSetBrain('local');return}return srFail(c,(j.code||('HTTP '+res.status)))}
+    c.issue=j.issue_id;c.exec=j.execution_id;c.status='run';srPoll(c)}
+  catch(e){srFail(c,'offline');if(S.brain==='silk'&&!S.srCfg)srSetBrain('local')}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function srPoll(c){let errs=0;
+  while(S.cyc===c){let j;try{const res=await fetch('/api/run?issue='+encodeURIComponent(c.issue)+'&exec='+encodeURIComponent(c.exec),{headers:{'x-saer-code':chatCode}});j=await res.json();if(!res.ok)throw new Error(j.code||res.status);errs=0}
+    catch(e){if(++errs>=5)return srFail(c,String(e.message||e));await sleep(4000);continue}
+    if(S.cyc!==c)return;
+    if(j.proposal)c.proposal=j.proposal;
+    const p=(j.pending||[])[0];
+    if(p&&(!c.pending||c.pending.decision_id!==p.decision_id)){c.pending=p;c.status='wait';c.decided=false;log('silk','sr.wait',{n:c.n},{tool:'hitl.pending → '+p.decision_type});notify('srwait',{n:c.n});renderPanel(true);
+      if(S.autonomy===3&&c.proposal&&!srHasEsc(c.proposal)&&!c.reqs.some(r=>r.pri==='critical')&&!c.ships.some(x=>x.pri==='critical')){log('silk','sr.auto',{n:c.n});S.stats.auto++;srDecide('approve',true)}}
+    if(j.status==='completed'){const prop=srParse(j.content)||c.proposal;
+      if(!prop)return srFail(c,'no readable plan');
+      if(!c.everPending&&!c.pending&&S.autonomy!==3){c.final=prop;c.proposal=prop;c.status='wait';c.localOnly=true;renderPanel(true);return}
+      return srApply(c,prop)}
+    if(j.status==='failed'||j.status==='cancelled')return srFail(c,esc(j.error_message||j.status));
+    if(p)c.everPending=true;
+    await sleep(3000)}}
+function srParse(x){if(!x)return null;if(typeof x==='object'){if(Array.isArray(x.plan)||Array.isArray(x.at_risk))return x;return null}
+  const str=String(x);try{const o=JSON.parse(str);if(o&&(o.plan||o.at_risk))return o}catch(e){}const a=str.indexOf('{'),b=str.lastIndexOf('}');if(a>=0&&b>a){try{const o=JSON.parse(str.slice(a,b+1));if(o&&(o.plan||o.at_risk))return o}catch(e){}}return null}
+const srHasEsc=p=>(p.plan||[]).some(d=>d.escalate||d.decision==='block')||(p.at_risk||[]).some(d=>d.escalate);
+async function srDecide(action,auto){const c=S.cyc;if(!c)return;
+  if(c.localOnly){if(action==='approve'){S.stats.human++;log('human','sr.approved',{n:c.n});srApply(c,c.final)}else srFail(c,'discarded by the dispatcher');return}
+  const p=c.pending;if(!p||c.decided)return;const note=(S.srNote||'').trim();if(action==='reject'&&!note){const ta=$('#srnote');if(ta)ta.focus();return}
+  const allowed=(p.allowed_actions||[]).map(a=>typeof a==='string'?a:(a&&(a.action||a.name||a.id)));let act=action;
+  if(allowed.length&&!allowed.includes(act)){if(act==='approve'&&allowed.includes('submit'))act='submit';else if(act==='approve'&&allowed.includes('confirm'))act='confirm'}
+  c.decided=true;try{const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json','x-saer-code':chatCode},body:JSON.stringify({issue_id:c.issue,decision_id:p.decision_id,action:act,note:auto?'Auto mode: no escalations':note||undefined,actor:auto?'SAER auto-approval':'SAER dashboard dispatcher'})});
+    const j=await res.json().catch(()=>({}));if(!res.ok&&j.code!=='already_resolved'){c.decided=false;toast(t('chat.err',{s:esc(j.code||res.status)}));return}
+    if(!auto)S.stats.human++;
+    if(action==='reject'){log('human','sr.sentback',{n:c.n,note:esc(note)});S.srNote=''}else if(action==='approve'&&!auto)log('human','sr.approved',{n:c.n});
+    c.pending=null;c.status='resume';if(j.execution_cancelled)srFail(c,action==='cancel'?'cancelled by the dispatcher':'ended by SilkRunner');renderPanel(true)}
+  catch(e){c.decided=false;toast(t('chat.offline'))}}
+function srApply(c,prop){const used=new Set(),L=[];
+  for(const d of prop.plan||[]){const r=c.reqs.find(x=>x.id===d.request_id);if(!r||r.status!=='srplan')continue;
+    if(d.decision==='assign'){const hard=CARGO[r.cargo].haz&&r.permit!=='valid'?'hazmat permit '+(r.permit||'missing'):r.w>TYPES[CARGO[r.cargo].type].cap?'over the weight limit':null;
+      if(hard){r.status='blocked';r.reason='Blocked by dashboard safety rule: '+hard;log('silk','sr.guard',{id:r.id,why:'SilkRunner said assign, but '+hard});continue}
+      const o=c.opts[r.id]&&c.opts[r.id][d.option_id];
+      if(!o){log('silk','sr.guard',{id:r.id,why:'option '+esc(d.option_id||'none')+' was not offered'});continue}
+      const tr=o.tr;if(tr.job||tr.res||used.has(tr.id)){log('silk','sr.guard',{id:r.id,why:tr.id+' is no longer free'});continue}
+      used.add(tr.id);const dep=Math.max(S.now,o.dep),dead=tr.at===r.from?{legs:[]}:plan(tr.at,r.from,dep);
+      const ship=mkShip({cust:r.cust,cargo:r.cargo,w:r.w,from:r.from,to:r.to,promised:o.main.arr+(r.pri==='critical'?5:r.pri==='express'?10:15),req:r,site:r.site,pri:r.pri,risk:o.risk});dispatch(tr,ship,dead.legs.concat(o.main.legs,[lmLeg(r.lm)]),dep,dead.legs.length);
+      r.status='disp';r.ship=ship;r.truck=tr;PF.reqOk++;S.stats.notices++;log('silk','sr.assign',{id:r.id,truck:tr.id,dep:fmtT(dep),arr:fmtT(o.main.arr),opt:o.id},{ref:ship.id,tool:'apply(option '+o.id+')'})}
+    else{r.status='blocked';r.reason=String(d.reason||'blocked').slice(0,160);log('silk','sr.block',{id:r.id,why:esc(r.reason)},{ref:r.id})}}
+  c.reqs.forEach(r=>{if(r.status==='srplan')r.status='queued'});
+  for(const d of prop.at_risk||[]){const s=c.ships.find(x=>x.id===d.order_id);if(!s||s.done)continue;const tr=s.truck;s.srDone=true;
+    if(d.action==='reroute'){const o=c.ropts[s.id]&&c.ropts[s.id][d.option_id];const j=tr&&tr.job;
+      if(o&&j&&j.ship===s&&j.li===o.li){j.legs=j.legs.slice(0,o.li+1).concat(o.legs);s.rer=(s.rer||0)+o.save;S.stats.savedMin+=o.save;s.eta=eta(tr);redrawSel();log('silk','sr.rer',{id:s.id,n:o.save},{ref:s.id,tool:'driver.push(option '+o.id+')'});notify('reroute',{id:s.id,via:{via:viaOf(o.legs)},n:o.save},s.id)}
+      else log('silk','sr.guard',{id:s.id,why:'reroute option no longer valid'})}
+    S.stats.notices++;log('comms','sr.notify',{id:s.id},{ref:s.id,tool:'notify.send(en+ar, approved)'})}
+  log('silk','sr.done',{n:c.n,s:Math.round((Date.now()-c.real)/1000)});notify('srdone',{n:c.n});
+  S.cyc=null;S.nextCycle=S.now+30;srHold(false);renderPanel(true)}
+function srFail(c,why){if(S.cyc!==c)return;c.reqs.forEach(r=>{if(r.status==='srplan')r.status='queued'});log('silk','sr.fail',{n:c.n,why});notify('srfail',{n:c.n,why});
+  S.cyc=null;S.nextCycle=S.now+30;srHold(false);renderPanel(true)}
+function srHold(on){if(on){if(S.speed>0){S.srPrev=S.speed;S.srHeld=true;setSpeed(0)}}else if(S.srHeld){S.srHeld=false;if(S.speed===0)setSpeed(S.srPrev||2)}}
+function srSetBrain(b){if(b==='silk'&&!S.srCfg)return;S.brain=b;$$('#brain button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+  if(b==='local'){if(S.cyc)srFail(S.cyc,'switched to local rules');S.orders.forEach(o=>{if(o.req&&o.req.status==='queued'){o.req.status='proc';enqueue(()=>runRequest(o.req),reqPri(o.req),o.req)}})}
+  else S.nextCycle=S.now;renderPanel(true)}
+function srStatusTxt(c){return t('sr.st.'+(c.status==='start'?'start':c.status==='wait'?'wait':c.status==='resume'?'resume':'run'))+' · '+Math.round((Date.now()-c.real)/1000)+' s'}
+function srUI(){const o=$('#srov');if(!o)return;const c=S.cyc;if(!c){o.hidden=true;return}o.hidden=false;
+  setHTML(o,'<b>'+t('sr.title')+' '+c.n+'</b><span class="mut">'+srStatusTxt(c)+'</span>'+(c.status==='wait'&&S.tab!=='disp'?'<div class="row"><button class="btn pri sm" data-act="srgo">'+t('sr.review')+'</button><span class="sm">'+t('sr.ready')+'</span></div>':''))}
+function srPanel(){if(S.brain!=='silk')return'';const c=S.cyc;
+  if(!c)return'<div class="sec srs"><h3>'+t('sr.title')+'</h3><div class="empty">'+t('sr.idle',{n:S.orders.filter(o=>o.req&&o.req.status==='queued').length})+'</div></div>';
+  let h='<div class="sec srs"><h3>'+t('sr.title')+' '+c.n+'<span class="mut sm">'+srStatusTxt(c)+'</span></h3><div class="mut sm">'+t('sr.scope',{r:c.reqs.length,k:c.ships.length})+'</div>';
+  if(c.status==='wait'){const p=c.proposal;
+    if(p){if(p.summary)h+='<div class="note" dir="auto" style="margin-top:8px">'+esc(p.summary)+'</div>';
+      if((p.plan||[]).length)h+='<table class="srt"><tr class="mut"><td>'+t('sr.c.req')+'</td><td>'+t('sr.c.dec')+'</td><td>'+t('sr.c.time')+'</td><td class="n">'+t('sr.c.m')+'</td><td class="n">'+t('sr.c.risk')+'</td></tr>'+p.plan.map(d=>'<tr><td><b>'+esc(d.request_id)+'</b>'+priB((c.reqs.find(x=>x.id===d.request_id)||{}).pri)+'</td><td>'+(d.decision==='assign'?t('sr.assignd',{truck:esc(d.truck||d.option_id||'')}):'<span class="esc">'+t('sr.blockd')+'</span> '+esc(d.reason||''))+(d.escalate?'<div class="esc sm">'+esc(d.escalate)+'</div>':'')+'</td><td class="n">'+(d.depart?esc(d.depart)+' → '+esc(d.arrive||''):'')+'</td><td class="n">'+(d.margin_min!=null?esc(d.margin_min):'')+'</td><td class="n">'+(()=>{const r=c.reqs.find(x=>x.id===d.request_id),o=r&&c.opts[r.id]&&c.opts[r.id][d.option_id];return o&&o.risk?'<span style="color:'+(o.risk.level==='low'?'var(--ok)':o.risk.level==='medium'?'var(--wa)':'var(--bad)')+'">'+o.risk.score+'</span>':''})()+'</td></tr>').join('')+'</table>';
+      if((p.at_risk||[]).length)h+='<table class="srt"><tr class="mut"><td>'+t('sr.c.ship')+'</td><td>'+t('sr.c.act')+'</td></tr>'+p.at_risk.map(d=>'<tr><td><b>'+esc(d.order_id)+'</b></td><td>'+(d.action==='reroute'?t('sr.rerd',{n:esc(d.saves_min||'?')}):t('sr.notd'))+(d.escalate?'<div class="esc sm">'+esc(d.escalate)+'</div>':'')+'</td></tr>').join('')+'</table>';
+      if((p.notices||[]).length)h+='<div class="mut sm" style="margin-top:8px">'+t('sr.notices',{n:p.notices.length})+'</div><div class="note" dir="auto">'+esc(p.notices[0].en||'')+'</div><div class="note" dir="rtl">'+esc(p.notices[0].ar||'')+'</div>'}
+    else if(c.pending)h+='<div class="mut sm" style="margin-top:8px">'+t('sr.ctx')+'</div><pre class="srctx" dir="auto">'+esc(String(c.pending.context||c.pending.message||'').slice(0,4000))+'</pre>';
+    if(c.localOnly)h+='<div class="row" style="margin-top:10px"><button class="btn pri sm" data-act="srok">'+t('sr.local')+'</button><button class="btn sm" data-act="srback">'+t('sr.discard')+'</button></div>';
+    else h+='<textarea class="ed" id="srnote" placeholder="'+t('sr.noteph')+'">'+esc(S.srNote)+'</textarea><div class="row"><button class="btn pri sm" data-act="srok">'+t('approve')+'</button><button class="btn sm" data-act="srback">'+t('sr.back')+'</button><button class="btn sm" data-act="srcancel">'+t('sr.cancel')+'</button></div>'}
+  return h+'</div>'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#brain button');if(!b||b.disabled)return;srSetBrain(b.dataset.b)});
+(async()=>{try{const r=await fetch('/api/status',{headers:{'x-saer-code':chatCode}});const j=await r.json();S.srCfg=!!j.plan;}catch(e){S.srCfg=false}
+  const sb=$('#brain button[data-b="silk"]');if(sb){sb.disabled=!S.srCfg;sb.title=S.srCfg?'':t('brain.off')}if(S.srCfg)srSetBrain('silk')})();
+/* boot */
+if(typeof L==='undefined'){document.querySelector('.mapwrap').insertAdjacentHTML('beforeend','<div class="offline" data-i="offline"></div>');$$('[data-i]').forEach(el=>el.textContent=t(el.dataset.i))}
+else{seedWorld();initMap();applyTheme();paintEdges();applyLang();uxInit();requestAnimationFrame(frame)}
+</script>
+</body>
+</html>

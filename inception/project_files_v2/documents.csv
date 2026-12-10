@@ -1,0 +1,7 @@
+﻿document_id,request_id,document_type,status
+DOC-01,REQ-102,gate_booking,confirmed
+DOC-02,REQ-103,hazmat_permit,valid
+DOC-03,REQ-103,gate_booking,confirmed
+DOC-04,REQ-104,hazmat_permit,not received
+DOC-05,REQ-105,gate_booking,confirmed
+DOC-06,REQ-107,gate_booking,confirmed

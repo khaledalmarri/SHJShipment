@@ -1,0 +1,14 @@
+﻿hub_id,name_en,name_ar,hub_type,gate_booking_required
+HUB-PK,Port Khalid,ميناء خالد,port,yes
+HUB-HM,Hamriyah Port and Free Zone,ميناء ومنطقة الحمرية الحرة,port,yes
+HUB-SAIF,SAIF Zone - Airport,المنطقة الحرة بمطار الشارقة,free zone,yes
+HUB-IND,Industrial Areas,المناطق الصناعية,industrial,no
+HUB-CITY,Sharjah City Centre,مركز مدينة الشارقة,city,no
+HUB-MUW,Muwaileh - University City,مويلح - المدينة الجامعية,city,no
+HUB-SAJ,Al Sajaa Industrial,الصجعة الصناعية,industrial,no
+HUB-DHD,Al Dhaid,الذيد,town,no
+HUB-MLH,Mleiha,مليحة,town,no
+HUB-MDM,Al Madam,المدام,town,no
+HUB-KFK,Khorfakkan Port,ميناء خورفكان,port,yes
+HUB-KLB,Kalba,كلباء,town,no
+HUB-DBA,Dibba Al-Hisn,دبا الحصن,town,no

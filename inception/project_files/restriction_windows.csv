@@ -1,0 +1,3 @@
+﻿restriction_id,applies_to,start_time,end_time,rule
+RST-01,segments with truck_restricted = yes,06:30,08:30,Trucks may not enter the segment. A truck that reaches it waits at the hub until end_time.
+RST-02,segments with truck_restricted = yes,17:30,20:00,Trucks may not enter the segment. A truck that reaches it waits at the hub until end_time.

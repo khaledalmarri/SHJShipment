@@ -1,0 +1,7 @@
+﻿shipment_id,priority,customer_id,cargo_class,hazmat,truck_id,at_hub_0800,to_hub,current_route_id,current_min,promised,expected,delay_min,at_risk,cause,current_risk_score,current_risk_level,alt_route_id,alt_min,alt_arrival,saving_min,alt_risk_score,alt_risk_level
+SHP-2041,express,CUS-10,general,no,TRK-12,HUB-IND,HUB-SAJ,RTE-IND-SAJ-A,141,09:45,10:21,36,yes,INC-01 accident on SEG-07,55,medium,RTE-IND-SAJ-B,111,09:51,30,30,medium
+SHP-2042,normal,CUS-06,chilled,no,TRK-08,HUB-SAJ,HUB-HM,RTE-SAJ-HM-A,68,09:22,09:08,-14,no,,25,low,RTE-SAJ-HM-B,105,09:45,-37,25,low
+SHP-2043,critical,CUS-07,chem,yes,TRK-14,HUB-SAIF,HUB-IND,RTE-SAIF-IND-A,111,09:00,09:51,51,yes,INC-01 accident on SEG-07,55,medium,RTE-SAIF-IND-B,61,09:01,50,40,medium
+SHP-2044,normal,CUS-03,steel,no,TRK-13,HUB-DHD,HUB-KFK,RTE-DHD-KFK-A,89,09:11,09:29,18,yes,congestion,25,low,RTE-DHD-KFK-B,157,10:37,-68,24,low
+SHP-2045,normal,CUS-02,chilled,no,TRK-09,HUB-MLH,HUB-MDM,RTE-MLH-MDM-A,43,08:53,08:43,-10,no,,25,low,RTE-MLH-MDM-B,137,10:17,-94,25,low
+SHP-2046,normal,CUS-05,container,no,TRK-15,HUB-SAJ,HUB-KFK,RTE-SAJ-KFK-A,123,10:19,10:03,-16,no,,25,low,RTE-SAJ-KFK-B,189,11:09,-66,21,low

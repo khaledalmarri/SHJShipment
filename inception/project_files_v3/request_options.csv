@@ -1,0 +1,119 @@
+﻿event_id,option_type,option_id,request_id,priority,truck_id,truck_at,depart,to_pickup_min,loading_min,main_start,main_route_id,via,main_min,incident_delay_min,arrive,total_min,deadline,margin_min,meets_deadline,risk_score,risk_level,risk_factors
+E01,initial,E01-R106-01,REQ-106,critical,TRK-04,HUB-SAJ,08:00,0,8,08:08,RTE-SAJ-MLH-A,HUB-DHD,76,0,09:24,84,09:40,16,yes,25,low,congestion 62% above free flow
+E01,initial,E01-R106-02,REQ-106,critical,TRK-04,HUB-SAJ,08:00,0,8,08:08,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,125,0,10:13,133,09:40,-33,no,25,low,congestion 64% above free flow
+E01,initial,E01-R106-03,REQ-106,critical,TRK-04,HUB-SAJ,08:30,0,8,08:38,RTE-SAJ-MLH-A,HUB-DHD,69,0,09:47,77,09:40,-7,no,23,low,congestion 47% above free flow
+E01,initial,E01-R106-04,REQ-106,critical,TRK-04,HUB-SAJ,08:30,0,8,08:38,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,111,0,10:29,119,09:40,-49,no,23,low,congestion 46% above free flow
+E01,initial,E01-R106-05,REQ-106,critical,TRK-04,HUB-SAJ,09:00,0,8,09:08,RTE-SAJ-MLH-A,HUB-DHD,62,0,10:10,70,09:40,-30,no,16,low,congestion 32% above free flow
+E01,initial,E01-R106-06,REQ-106,critical,TRK-04,HUB-SAJ,09:00,0,8,09:08,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,100,0,10:48,108,09:40,-68,no,16,low,congestion 32% above free flow
+E01,initial,E01-R106-07,REQ-106,critical,TRK-04,HUB-SAJ,09:30,0,8,09:38,RTE-SAJ-MLH-A,HUB-DHD,58,0,10:36,66,09:40,-56,no,12,low,congestion 23% above free flow
+E01,initial,E01-R106-08,REQ-106,critical,TRK-04,HUB-SAJ,09:30,0,8,09:38,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,94,0,11:12,102,09:40,-92,no,12,low,congestion 24% above free flow
+E01,initial,E01-R106-09,REQ-106,critical,TRK-04,HUB-SAJ,10:00,0,8,10:08,RTE-SAJ-MLH-A,HUB-DHD,57,0,11:05,65,09:40,-85,no,11,low,congestion 21% above free flow
+E01,initial,E01-R106-10,REQ-106,critical,TRK-04,HUB-SAJ,10:00,0,8,10:08,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,92,0,11:40,100,09:40,-120,no,11,low,congestion 21% above free flow
+E01,initial,E01-R106-11,REQ-106,critical,TRK-04,HUB-SAJ,10:30,0,8,10:38,RTE-SAJ-MLH-A,HUB-DHD,57,0,11:35,65,09:40,-115,no,11,low,congestion 21% above free flow
+E01,initial,E01-R106-12,REQ-106,critical,TRK-04,HUB-SAJ,10:30,0,8,10:38,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,92,0,12:10,100,09:40,-150,no,11,low,congestion 21% above free flow
+E01,initial,E01-R106-13,REQ-106,critical,TRK-04,HUB-SAJ,11:00,0,8,11:08,RTE-SAJ-MLH-A,HUB-DHD,57,0,12:05,65,09:40,-145,no,11,low,congestion 21% above free flow
+E01,initial,E01-R106-14,REQ-106,critical,TRK-04,HUB-SAJ,11:00,0,8,11:08,RTE-SAJ-MLH-B,HUB-SAIF HUB-MUW,93,0,12:41,101,09:40,-181,no,11,low,congestion 22% above free flow
+E01,initial,E01-R103-01,REQ-103,express,TRK-06,HUB-HM,08:00,0,8,08:08,RTE-HM-SAJ-A,direct,68,0,09:16,76,11:20,124,yes,25,low,congestion 106% above free flow
+E01,initial,E01-R103-02,REQ-103,express,TRK-06,HUB-HM,08:00,0,8,08:08,RTE-HM-SAJ-B,HUB-SAIF,109,0,09:57,117,11:20,83,yes,25,low,congestion 91% above free flow
+E01,initial,E01-R103-03,REQ-103,express,TRK-06,HUB-HM,08:30,0,8,08:38,RTE-HM-SAJ-A,direct,58,0,09:36,66,11:20,104,yes,25,low,congestion 76% above free flow
+E01,initial,E01-R103-04,REQ-103,express,TRK-06,HUB-HM,08:30,0,8,08:38,RTE-HM-SAJ-B,HUB-SAIF,94,0,10:12,102,11:20,68,yes,25,low,congestion 65% above free flow
+E01,initial,E01-R103-05,REQ-103,express,TRK-06,HUB-HM,09:00,0,8,09:08,RTE-HM-SAJ-A,direct,48,0,09:56,56,11:20,84,yes,23,low,congestion 45% above free flow
+E01,initial,E01-R103-06,REQ-103,express,TRK-06,HUB-HM,09:00,0,8,09:08,RTE-HM-SAJ-B,HUB-SAIF,80,0,10:28,88,11:20,52,yes,20,low,congestion 40% above free flow
+E01,initial,E01-R103-07,REQ-103,express,TRK-06,HUB-HM,09:30,0,8,09:38,RTE-HM-SAJ-A,direct,42,0,10:20,50,11:20,60,yes,14,low,congestion 27% above free flow
+E01,initial,E01-R103-08,REQ-103,express,TRK-06,HUB-HM,09:30,0,8,09:38,RTE-HM-SAJ-B,HUB-SAIF,72,0,10:50,80,11:20,30,yes,13,low,congestion 26% above free flow
+E01,initial,E01-R103-09,REQ-103,express,TRK-06,HUB-HM,10:00,0,8,10:08,RTE-HM-SAJ-A,direct,40,0,10:48,48,11:20,32,yes,11,low,congestion 21% above free flow
+E01,initial,E01-R103-10,REQ-103,express,TRK-06,HUB-HM,10:00,0,8,10:08,RTE-HM-SAJ-B,HUB-SAIF,70,0,11:18,78,11:20,2,yes,11,low,congestion 23% above free flow
+E01,initial,E01-R103-11,REQ-103,express,TRK-06,HUB-HM,10:30,0,8,10:38,RTE-HM-SAJ-A,direct,40,0,11:18,48,11:20,2,yes,11,low,congestion 21% above free flow
+E01,initial,E01-R103-12,REQ-103,express,TRK-06,HUB-HM,10:30,0,8,10:38,RTE-HM-SAJ-B,HUB-SAIF,69,0,11:47,77,11:20,-27,no,11,low,congestion 21% above free flow
+E01,initial,E01-R103-13,REQ-103,express,TRK-06,HUB-HM,11:00,0,8,11:08,RTE-HM-SAJ-A,direct,40,0,11:48,48,11:20,-28,no,11,low,congestion 21% above free flow
+E01,initial,E01-R103-14,REQ-103,express,TRK-06,HUB-HM,11:00,0,8,11:08,RTE-HM-SAJ-B,HUB-SAIF,70,0,12:18,78,11:20,-58,no,11,low,congestion 23% above free flow
+E01,initial,E01-R101-01,REQ-101,normal,TRK-01,HUB-IND,08:00,0,8,08:08,RTE-IND-DHD-A,HUB-MUW HUB-MLH,134,0,10:22,142,12:20,118,yes,30,medium,1 urban truck-restricted segment(s); congestion 94% above free flow
+E01,initial,E01-R101-02,REQ-101,normal,TRK-01,HUB-IND,08:00,0,8,08:08,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,174,0,11:02,182,12:20,78,yes,55,medium,INC-01 accident on SEG-07; congestion 145% above free flow
+E01,initial,E01-R101-03,REQ-101,normal,TRK-01,HUB-IND,08:30,0,8,08:38,RTE-IND-DHD-A,HUB-MUW HUB-MLH,104,0,10:22,112,12:20,118,yes,30,medium,1 urban truck-restricted segment(s); congestion 51% above free flow
+E01,initial,E01-R101-04,REQ-101,normal,TRK-01,HUB-IND,08:30,0,8,08:38,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,171,0,11:29,179,12:20,51,yes,55,medium,INC-01 accident on SEG-07; congestion 141% above free flow
+E01,initial,E01-R101-05,REQ-101,normal,TRK-01,HUB-IND,09:00,0,8,09:08,RTE-IND-DHD-A,HUB-MUW HUB-MLH,92,0,10:40,100,12:20,100,yes,22,low,1 urban truck-restricted segment(s); congestion 33% above free flow
+E01,initial,E01-R101-06,REQ-101,normal,TRK-01,HUB-IND,09:00,0,8,09:08,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,147,0,11:35,155,12:20,45,yes,55,medium,INC-01 accident on SEG-07; congestion 107% above free flow
+E01,initial,E01-R101-07,REQ-101,normal,TRK-01,HUB-IND,09:30,0,8,09:38,RTE-IND-DHD-A,HUB-MUW HUB-MLH,86,0,11:04,94,12:20,76,yes,17,low,1 urban truck-restricted segment(s); congestion 25% above free flow
+E01,initial,E01-R101-08,REQ-101,normal,TRK-01,HUB-IND,09:30,0,8,09:38,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,89,0,11:07,97,12:20,73,yes,13,low,congestion 25% above free flow
+E01,initial,E01-R101-09,REQ-101,normal,TRK-01,HUB-IND,10:00,0,8,10:08,RTE-IND-DHD-A,HUB-MUW HUB-MLH,84,0,11:32,92,12:20,48,yes,16,low,1 urban truck-restricted segment(s); congestion 22% above free flow
+E01,initial,E01-R101-10,REQ-101,normal,TRK-01,HUB-IND,10:00,0,8,10:08,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,86,0,11:34,94,12:20,46,yes,11,low,congestion 21% above free flow
+E01,initial,E01-R101-11,REQ-101,normal,TRK-01,HUB-IND,10:30,0,8,10:38,RTE-IND-DHD-A,HUB-MUW HUB-MLH,84,0,12:02,92,12:20,18,yes,16,low,1 urban truck-restricted segment(s); congestion 22% above free flow
+E01,initial,E01-R101-12,REQ-101,normal,TRK-01,HUB-IND,10:30,0,8,10:38,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,86,0,12:04,94,12:20,16,yes,11,low,congestion 21% above free flow
+E01,initial,E01-R101-13,REQ-101,normal,TRK-01,HUB-IND,11:00,0,8,11:08,RTE-IND-DHD-A,HUB-MUW HUB-MLH,84,0,12:32,92,12:20,-12,no,16,low,1 urban truck-restricted segment(s); congestion 22% above free flow
+E01,initial,E01-R101-14,REQ-101,normal,TRK-01,HUB-IND,11:00,0,8,11:08,RTE-IND-DHD-B,HUB-SAIF HUB-SAJ,87,0,12:35,95,12:20,-15,no,11,low,congestion 23% above free flow
+E01,initial,E01-R102-01,REQ-102,normal,TRK-03,HUB-MUW,08:00,35,8,08:43,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,144,0,11:07,187,13:40,153,yes,44,medium,congestion 150% above free flow; congestion 38% above free flow
+E01,initial,E01-R102-02,REQ-102,normal,TRK-03,HUB-MUW,08:00,35,8,08:43,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,168,0,11:31,211,13:40,129,yes,43,medium,congestion 150% above free flow; congestion 37% above free flow
+E01,initial,E01-R102-03,REQ-102,normal,TRK-03,HUB-MUW,08:30,28,8,09:06,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,133,0,11:19,169,13:40,141,yes,39,medium,congestion 100% above free flow; congestion 28% above free flow
+E01,initial,E01-R102-04,REQ-102,normal,TRK-03,HUB-MUW,08:30,28,8,09:06,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,157,0,11:43,193,13:40,117,yes,39,medium,congestion 100% above free flow; congestion 28% above free flow
+E01,initial,E01-R102-05,REQ-102,normal,TRK-03,HUB-MUW,09:00,22,8,09:30,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,128,0,11:38,158,13:40,122,yes,37,medium,congestion 57% above free flow; congestion 23% above free flow
+E01,initial,E01-R102-06,REQ-102,normal,TRK-03,HUB-MUW,09:00,22,8,09:30,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,151,0,12:01,181,13:40,99,yes,36,medium,congestion 57% above free flow; congestion 23% above free flow
+E01,initial,E01-R102-07,REQ-102,normal,TRK-03,HUB-MUW,09:30,18,8,09:56,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,128,0,12:04,154,13:40,96,yes,26,low,congestion 29% above free flow; congestion 23% above free flow
+E01,initial,E01-R102-08,REQ-102,normal,TRK-03,HUB-MUW,09:30,18,8,09:56,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,151,0,12:27,177,13:40,73,yes,25,low,congestion 29% above free flow; congestion 23% above free flow
+E01,initial,E01-R102-09,REQ-102,normal,TRK-03,HUB-MUW,10:00,17,8,10:25,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,126,0,12:31,151,13:40,69,yes,22,low,congestion 21% above free flow; congestion 21% above free flow
+E01,initial,E01-R102-10,REQ-102,normal,TRK-03,HUB-MUW,10:00,17,8,10:25,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,150,0,12:55,175,13:40,45,yes,22,low,congestion 21% above free flow; congestion 22% above free flow
+E01,initial,E01-R102-11,REQ-102,normal,TRK-03,HUB-MUW,10:30,17,8,10:55,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,126,0,13:01,151,13:40,39,yes,22,low,congestion 21% above free flow; congestion 21% above free flow
+E01,initial,E01-R102-12,REQ-102,normal,TRK-03,HUB-MUW,10:30,17,8,10:55,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,151,0,13:26,176,13:40,14,yes,22,low,congestion 21% above free flow; congestion 23% above free flow
+E01,initial,E01-R102-13,REQ-102,normal,TRK-03,HUB-MUW,11:00,17,8,11:25,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,128,0,13:33,153,13:40,7,yes,23,low,congestion 21% above free flow; congestion 23% above free flow
+E01,initial,E01-R102-14,REQ-102,normal,TRK-03,HUB-MUW,11:00,17,8,11:25,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,153,0,13:58,178,13:40,-18,no,23,low,congestion 21% above free flow; congestion 24% above free flow
+E01,initial,E01-R104-01,REQ-104,normal,TRK-07,HUB-IND,08:00,0,8,08:08,RTE-IND-MLH-A,HUB-MUW,110,0,09:58,118,11:50,112,yes,40,medium,1 urban truck-restricted segment(s) with hazmat; congestion 120% above free flow
+E01,initial,E01-R104-02,REQ-104,normal,TRK-07,HUB-IND,08:00,0,8,08:08,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,175,0,11:03,183,11:50,47,yes,55,medium,INC-01 accident on SEG-07; congestion 146% above free flow
+E01,initial,E01-R104-03,REQ-104,normal,TRK-07,HUB-IND,08:30,0,8,08:38,RTE-IND-MLH-A,HUB-MUW,80,0,09:58,88,11:50,112,yes,40,medium,1 urban truck-restricted segment(s) with hazmat; congestion 60% above free flow
+E01,initial,E01-R104-04,REQ-104,normal,TRK-07,HUB-IND,08:30,0,8,08:38,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,171,0,11:29,179,11:50,21,yes,55,medium,INC-01 accident on SEG-07; congestion 141% above free flow
+E01,initial,E01-R104-05,REQ-104,normal,TRK-07,HUB-IND,09:00,0,8,09:08,RTE-IND-MLH-A,HUB-MUW,69,0,10:17,77,11:50,93,yes,34,medium,1 urban truck-restricted segment(s) with hazmat; congestion 38% above free flow
+E01,initial,E01-R104-06,REQ-104,normal,TRK-07,HUB-IND,09:00,0,8,09:08,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,147,0,11:35,155,11:50,15,yes,55,medium,INC-01 accident on SEG-07; congestion 107% above free flow
+E01,initial,E01-R104-07,REQ-104,normal,TRK-07,HUB-IND,09:30,0,8,09:38,RTE-IND-MLH-A,HUB-MUW,63,0,10:41,71,11:50,69,yes,28,low,1 urban truck-restricted segment(s) with hazmat; congestion 26% above free flow
+E01,initial,E01-R104-08,REQ-104,normal,TRK-07,HUB-IND,09:30,0,8,09:38,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,89,0,11:07,97,11:50,43,yes,13,low,congestion 25% above free flow
+E01,initial,E01-R104-09,REQ-104,normal,TRK-07,HUB-IND,10:00,0,8,10:08,RTE-IND-MLH-A,HUB-MUW,61,0,11:09,69,11:50,41,yes,26,low,1 urban truck-restricted segment(s) with hazmat; congestion 22% above free flow
+E01,initial,E01-R104-10,REQ-104,normal,TRK-07,HUB-IND,10:00,0,8,10:08,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,86,0,11:34,94,11:50,16,yes,11,low,congestion 21% above free flow
+E01,initial,E01-R104-11,REQ-104,normal,TRK-07,HUB-IND,10:30,0,8,10:38,RTE-IND-MLH-A,HUB-MUW,60,0,11:38,68,11:50,12,yes,25,low,1 urban truck-restricted segment(s) with hazmat; congestion 20% above free flow
+E01,initial,E01-R104-12,REQ-104,normal,TRK-07,HUB-IND,10:30,0,8,10:38,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,86,0,12:04,94,11:50,-14,no,11,low,congestion 21% above free flow
+E01,initial,E01-R104-13,REQ-104,normal,TRK-07,HUB-IND,11:00,0,8,11:08,RTE-IND-MLH-A,HUB-MUW,61,0,12:09,69,11:50,-19,no,26,low,1 urban truck-restricted segment(s) with hazmat; congestion 22% above free flow
+E01,initial,E01-R104-14,REQ-104,normal,TRK-07,HUB-IND,11:00,0,8,11:08,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,87,0,12:35,95,11:50,-45,no,11,low,congestion 23% above free flow
+E01,initial,E01-R107-01,REQ-107,normal,TRK-10,HUB-KFK,08:00,0,8,08:08,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,164,0,10:52,172,13:20,148,yes,23,low,congestion 45% above free flow
+E01,initial,E01-R107-02,REQ-107,normal,TRK-10,HUB-KFK,08:00,0,8,08:08,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,193,0,11:21,201,13:20,119,yes,20,low,congestion 41% above free flow
+E01,initial,E01-R107-03,REQ-107,normal,TRK-10,HUB-KFK,08:30,0,8,08:38,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,154,0,11:12,162,13:20,128,yes,18,low,congestion 36% above free flow
+E01,initial,E01-R107-04,REQ-107,normal,TRK-10,HUB-KFK,08:30,0,8,08:38,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,183,0,11:41,191,13:20,99,yes,17,low,congestion 34% above free flow
+E01,initial,E01-R107-05,REQ-107,normal,TRK-10,HUB-KFK,09:00,0,8,09:08,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,144,0,11:32,152,13:20,108,yes,14,low,congestion 27% above free flow
+E01,initial,E01-R107-06,REQ-107,normal,TRK-10,HUB-KFK,09:00,0,8,09:08,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,174,0,12:02,182,13:20,78,yes,14,low,congestion 27% above free flow
+E01,initial,E01-R107-07,REQ-107,normal,TRK-10,HUB-KFK,09:30,0,8,09:38,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,139,0,11:57,147,13:20,83,yes,12,low,congestion 23% above free flow
+E01,initial,E01-R107-08,REQ-107,normal,TRK-10,HUB-KFK,09:30,0,8,09:38,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,169,0,12:27,177,13:20,53,yes,12,low,congestion 23% above free flow
+E01,initial,E01-R107-09,REQ-107,normal,TRK-10,HUB-KFK,10:00,0,8,10:08,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,138,0,12:26,146,13:20,54,yes,11,low,congestion 22% above free flow
+E01,initial,E01-R107-10,REQ-107,normal,TRK-10,HUB-KFK,10:00,0,8,10:08,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,170,0,12:58,178,13:20,22,yes,12,low,congestion 24% above free flow
+E01,initial,E01-R107-11,REQ-107,normal,TRK-10,HUB-KFK,10:30,0,8,10:38,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,139,0,12:57,147,13:20,23,yes,12,low,congestion 23% above free flow
+E01,initial,E01-R107-12,REQ-107,normal,TRK-10,HUB-KFK,10:30,0,8,10:38,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,174,0,13:32,182,13:20,-12,no,14,low,congestion 27% above free flow
+E01,initial,E01-R107-13,REQ-107,normal,TRK-10,HUB-KFK,11:00,0,8,11:08,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,143,0,13:31,151,13:20,-11,no,13,low,congestion 27% above free flow
+E01,initial,E01-R107-14,REQ-107,normal,TRK-10,HUB-KFK,11:00,0,8,11:08,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,179,0,14:07,187,13:20,-47,no,15,low,congestion 31% above free flow
+E02,replan after INC-02,E02-R102-01,REQ-102,normal,TRK-03,HUB-MUW,09:15,22,8,09:45,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,128,40,12:33,198,13:40,67,yes,67,high,congestion 57% above free flow; INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R102-02,REQ-102,normal,TRK-03,HUB-MUW,09:15,22,8,09:45,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,151,40,12:56,221,13:40,44,yes,66,high,congestion 57% above free flow; INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R102-03,REQ-102,normal,TRK-03,HUB-MUW,09:30,18,8,09:56,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,128,40,12:44,194,13:40,56,yes,56,medium,congestion 29% above free flow; INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R102-04,REQ-102,normal,TRK-03,HUB-MUW,09:30,18,8,09:56,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,151,40,13:07,217,13:40,33,yes,55,medium,congestion 29% above free flow; INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R102-05,REQ-102,normal,TRK-03,HUB-MUW,10:00,17,8,10:25,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,126,40,13:11,191,13:40,29,yes,52,medium,congestion 21% above free flow; INC-02 accident on SEG-15; congestion 21% above free flow
+E02,replan after INC-02,E02-R102-06,REQ-102,normal,TRK-03,HUB-MUW,10:00,17,8,10:25,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,150,0,12:55,175,13:40,45,yes,22,low,congestion 21% above free flow; congestion 22% above free flow
+E02,replan after INC-02,E02-R102-07,REQ-102,normal,TRK-03,HUB-MUW,10:30,17,8,10:55,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,126,0,13:01,151,13:40,39,yes,22,low,congestion 21% above free flow; congestion 21% above free flow
+E02,replan after INC-02,E02-R102-08,REQ-102,normal,TRK-03,HUB-MUW,10:30,17,8,10:55,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,151,0,13:26,176,13:40,14,yes,22,low,congestion 21% above free flow; congestion 23% above free flow
+E02,replan after INC-02,E02-R102-09,REQ-102,normal,TRK-03,HUB-MUW,11:00,17,8,11:25,RTE-SAIF-KFK-A,HUB-SAJ HUB-DHD,128,0,13:33,153,13:40,7,yes,23,low,congestion 21% above free flow; congestion 23% above free flow
+E02,replan after INC-02,E02-R102-10,REQ-102,normal,TRK-03,HUB-MUW,11:00,17,8,11:25,RTE-SAIF-KFK-B,HUB-MUW HUB-MLH HUB-DHD,153,0,13:58,178,13:40,-18,no,23,low,congestion 21% above free flow; congestion 24% above free flow
+E02,replan after INC-02,E02-R107-01,REQ-107,normal,TRK-10,HUB-KFK,09:15,0,8,09:23,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,144,40,12:27,192,13:20,53,yes,44,medium,INC-02 accident on SEG-15; congestion 27% above free flow
+E02,replan after INC-02,E02-R107-02,REQ-107,normal,TRK-10,HUB-KFK,09:15,0,8,09:23,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,174,40,12:57,222,13:20,23,yes,44,medium,INC-02 accident on SEG-15; congestion 27% above free flow
+E02,replan after INC-02,E02-R107-03,REQ-107,normal,TRK-10,HUB-KFK,09:30,0,8,09:38,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,139,40,12:37,187,13:20,43,yes,42,medium,INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R107-04,REQ-107,normal,TRK-10,HUB-KFK,09:30,0,8,09:38,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,169,40,13:07,217,13:20,13,yes,42,medium,INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R107-05,REQ-107,normal,TRK-10,HUB-KFK,10:00,0,8,10:08,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,138,40,13:06,186,13:20,14,yes,41,medium,INC-02 accident on SEG-15; congestion 22% above free flow
+E02,replan after INC-02,E02-R107-06,REQ-107,normal,TRK-10,HUB-KFK,10:00,0,8,10:08,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,170,40,13:38,218,13:20,-18,no,42,medium,INC-02 accident on SEG-15; congestion 24% above free flow
+E02,replan after INC-02,E02-R107-07,REQ-107,normal,TRK-10,HUB-KFK,10:30,0,8,10:38,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,139,40,13:37,187,13:20,-17,no,42,medium,INC-02 accident on SEG-15; congestion 23% above free flow
+E02,replan after INC-02,E02-R107-08,REQ-107,normal,TRK-10,HUB-KFK,10:30,0,8,10:38,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,174,40,14:12,222,13:20,-52,no,44,medium,INC-02 accident on SEG-15; congestion 27% above free flow
+E02,replan after INC-02,E02-R107-09,REQ-107,normal,TRK-10,HUB-KFK,11:00,0,8,11:08,RTE-KFK-HM-A,HUB-DHD HUB-SAJ,143,40,14:11,191,13:20,-51,no,43,medium,INC-02 accident on SEG-15; congestion 27% above free flow
+E02,replan after INC-02,E02-R107-10,REQ-107,normal,TRK-10,HUB-KFK,11:00,0,8,11:08,RTE-KFK-HM-B,HUB-DHD HUB-SAJ HUB-SAIF,179,40,14:47,227,13:20,-87,no,45,medium,INC-02 accident on SEG-15; congestion 31% above free flow
+E03,new request,E03-R108-01,REQ-108,critical,TRK-05,HUB-DHD,09:40,35,8,10:23,RTE-SAJ-HM-A,direct,40,0,11:03,83,11:30,27,yes,23,low,congestion 25% above free flow; congestion 21% above free flow
+E03,new request,E03-R108-02,REQ-108,critical,TRK-05,HUB-DHD,09:40,35,8,10:23,RTE-SAJ-HM-B,HUB-SAIF,69,0,11:32,112,11:30,-2,no,23,low,congestion 25% above free flow; congestion 21% above free flow
+E03,new request,E03-R108-03,REQ-108,critical,TRK-05,HUB-DHD,10:00,34,8,10:42,RTE-SAJ-HM-A,direct,40,0,11:22,82,11:30,8,yes,22,low,congestion 21% above free flow; congestion 21% above free flow
+E03,new request,E03-R108-04,REQ-108,critical,TRK-05,HUB-DHD,10:00,34,8,10:42,RTE-SAJ-HM-B,HUB-SAIF,69,0,11:51,111,11:30,-21,no,22,low,congestion 21% above free flow; congestion 21% above free flow
+E03,new request,E03-R108-05,REQ-108,critical,TRK-05,HUB-DHD,10:30,34,8,11:12,RTE-SAJ-HM-A,direct,40,0,11:52,82,11:30,-22,no,22,low,congestion 21% above free flow; congestion 21% above free flow
+E03,new request,E03-R108-06,REQ-108,critical,TRK-05,HUB-DHD,10:30,34,8,11:12,RTE-SAJ-HM-B,HUB-SAIF,70,0,12:22,112,11:30,-52,no,22,low,congestion 21% above free flow; congestion 23% above free flow
+E03,new request,E03-R108-07,REQ-108,critical,TRK-05,HUB-DHD,11:00,34,8,11:42,RTE-SAJ-HM-A,direct,41,0,12:23,83,11:30,-53,no,23,low,congestion 21% above free flow; congestion 24% above free flow
+E03,new request,E03-R108-08,REQ-108,critical,TRK-05,HUB-DHD,11:00,34,8,11:42,RTE-SAJ-HM-B,HUB-SAIF,72,0,12:54,114,11:30,-84,no,24,low,congestion 21% above free flow; congestion 26% above free flow
+E04,permit received,E04-R104-01,REQ-104,normal,TRK-07,HUB-IND,10:00,0,8,10:08,RTE-IND-MLH-A,HUB-MUW,61,0,11:09,69,11:50,41,yes,26,low,1 urban truck-restricted segment(s) with hazmat; congestion 22% above free flow
+E04,permit received,E04-R104-02,REQ-104,normal,TRK-07,HUB-IND,10:00,0,8,10:08,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,86,0,11:34,94,11:50,16,yes,11,low,congestion 21% above free flow
+E04,permit received,E04-R104-03,REQ-104,normal,TRK-07,HUB-IND,10:30,0,8,10:38,RTE-IND-MLH-A,HUB-MUW,60,0,11:38,68,11:50,12,yes,25,low,1 urban truck-restricted segment(s) with hazmat; congestion 20% above free flow
+E04,permit received,E04-R104-04,REQ-104,normal,TRK-07,HUB-IND,10:30,0,8,10:38,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,86,0,12:04,94,11:50,-14,no,11,low,congestion 21% above free flow
+E04,permit received,E04-R104-05,REQ-104,normal,TRK-07,HUB-IND,11:00,0,8,11:08,RTE-IND-MLH-A,HUB-MUW,61,0,12:09,69,11:50,-19,no,26,low,1 urban truck-restricted segment(s) with hazmat; congestion 22% above free flow
+E04,permit received,E04-R104-06,REQ-104,normal,TRK-07,HUB-IND,11:00,0,8,11:08,RTE-IND-MLH-B,HUB-SAIF HUB-MUW,87,0,12:35,95,11:50,-45,no,11,low,congestion 23% above free flow

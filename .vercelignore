@@ -1,0 +1,9 @@
+video
+inception
+*.pdf
+*.ps1
+*.md
+index_before_simfix.html
+.claude
+test_*.txt
+*.zip

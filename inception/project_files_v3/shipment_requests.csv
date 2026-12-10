@@ -1,0 +1,9 @@
+﻿request_id,event_id,priority,received_at,channel,customer_id,message_text
+REQ-101,E01,normal,2026-12-10 07:05,email,CUS-01,"Good morning. Please arrange transport for 14 tonnes of steel and building materials from Industrial Areas to Al Dhaid. It must be delivered by 12:20 today. Regards, Al Noor Building Materials."
+REQ-102,E01,normal,2026-12-10 07:11,WhatsApp,CUS-04,السلام عليكم، نحتاج نقل 6 طن بضائع عامة من المنطقة الحرة بمطار الشارقة إلى ميناء خورفكان، والتسليم قبل الساعة 13:40 اليوم. الكثيب الأزرق للإلكترونيات.
+REQ-103,E01,express,2026-12-10 07:18,EDI,CUS-07,ORDER|CUSTOMER=CUS-07|CLASS=chem|WEIGHT_T=18|FROM=HUB-HM|TO=HUB-SAJ|DELIVER_BY=11:20
+REQ-104,E01,normal,2026-12-10 07:24,phone call,CUS-09,"Call transcript. Caller from Corniche Pharma: we have 9 tonnes of chemicals, it is hazmat, to move from Industrial Areas to Mleiha. It needs to be there by 11:50."
+REQ-105,E01,express,2026-12-10 07:32,shipper portal,CUS-02,Cargo: chilled food. Weight: 9 t. Pickup: Hamriyah Port and Free Zone. Delivery: Kalba. Deliver by: 13:10.
+REQ-106,E01,critical,2026-12-10 07:41,email,CUS-08,"Hello, we need 5 tonnes of general goods collected from Al Sajaa Industrial and delivered to Mleiha no later than 09:40 today. Thank you, Oasis Furniture."
+REQ-107,E01,normal,2026-12-10 07:50,shipper portal,CUS-05,Cargo: containers. Weight: 22 t. Pickup: Khorfakkan Port. Delivery: Hamriyah Port and Free Zone. Deliver by: 13:20.
+REQ-108,E03,critical,2026-12-10 09:40,WhatsApp,CUS-06,عاجل: نحتاج نقل 5 طن بضائع عامة من الصجعة الصناعية إلى ميناء الحمرية، التسليم قبل 11:30 اليوم. مزارع مليحة للألبان.

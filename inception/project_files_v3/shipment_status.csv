@@ -1,0 +1,9 @@
+﻿event_id,shipment_id,priority,customer_id,cargo_class,hazmat,truck_id,current_route_id,promised,expected,delay_min,at_risk,cause,current_risk_score,current_risk_level,reroute_possible,alt_route_id,alt_arrival,saving_min,alt_risk_score,alt_risk_level
+E01,SHP-2041,express,CUS-10,general,no,TRK-12,RTE-IND-SAJ-A,09:45,10:21,36,yes,INC-01 accident on SEG-07,55,medium,yes,RTE-IND-SAJ-B,09:51,30,30,medium
+E01,SHP-2042,normal,CUS-06,chilled,no,TRK-08,RTE-SAJ-HM-A,09:22,09:08,-14,no,,25,low,yes,RTE-SAJ-HM-B,09:45,-37,25,low
+E01,SHP-2043,critical,CUS-07,chem,yes,TRK-14,RTE-SAIF-IND-A,09:00,09:51,51,yes,INC-01 accident on SEG-07,55,medium,yes,RTE-SAIF-IND-B,09:01,50,40,medium
+E01,SHP-2044,normal,CUS-03,steel,no,TRK-13,RTE-DHD-KFK-A,09:11,09:29,18,yes,congestion,25,low,yes,RTE-DHD-KFK-B,10:37,-68,24,low
+E01,SHP-2045,normal,CUS-02,chilled,no,TRK-09,RTE-MLH-MDM-A,08:53,08:43,-10,no,,25,low,yes,RTE-MLH-MDM-B,10:17,-94,25,low
+E01,SHP-2046,normal,CUS-05,container,no,TRK-15,RTE-SAJ-KFK-A,10:19,10:03,-16,no,,25,low,yes,RTE-SAJ-KFK-B,11:09,-66,21,low
+E02,SHP-2044,normal,CUS-03,steel,no,TRK-13,RTE-DHD-KFK-A,09:11,10:09,58,yes,INC-02 accident on SEG-15,55,medium,no: the truck is already on SEG-15,,,,,
+E02,SHP-2046,normal,CUS-05,container,no,TRK-15,RTE-SAJ-KFK-A,10:19,10:43,24,yes,INC-02 accident on SEG-15,55,medium,no: the truck is already on SEG-15,,,,,

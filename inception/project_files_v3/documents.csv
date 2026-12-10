@@ -1,0 +1,8 @@
+﻿document_id,event_id,request_id,document_type,status,received_at
+DOC-01,E01,REQ-102,gate_booking,confirmed,2026-12-10 07:59
+DOC-02,E01,REQ-103,hazmat_permit,valid,2026-12-10 07:59
+DOC-03,E01,REQ-103,gate_booking,confirmed,2026-12-10 07:59
+DOC-04,E01,REQ-104,hazmat_permit,not received,2026-12-10 07:59
+DOC-05,E01,REQ-105,gate_booking,confirmed,2026-12-10 07:59
+DOC-06,E01,REQ-107,gate_booking,confirmed,2026-12-10 07:59
+DOC-07,E04,REQ-104,hazmat_permit,valid,2026-12-10 10:00

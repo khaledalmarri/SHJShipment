@@ -1,0 +1,6 @@
+﻿cargo_class,name_en,name_ar,required_truck_type,max_weight_t,hazmat,required_documents
+general,general goods,بضائع عامة,box truck,12,no,none
+container,containers,حاويات,container trailer,28,no,none
+chilled,chilled food,أغذية مبردة,reefer,18,no,none
+steel,steel and building materials,حديد ومواد بناء,flatbed,30,no,none
+chem,chemicals (hazmat),مواد كيميائية (خطرة),tanker,24,yes,hazmat_permit

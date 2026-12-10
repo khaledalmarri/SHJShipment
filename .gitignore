@@ -1,0 +1,11 @@
+.vercel
+.env*
+*.zip
+video/
+*.pdf
+.claude/
+CLAUDE.md
+index_before_simfix.html
+.DS_Store
+_repo_upload.tgz
+node_modules/

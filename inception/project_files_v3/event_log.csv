@@ -1,0 +1,5 @@
+﻿event_id,time,event_type,description,redo
+E01,08:00,start of shift,"Start of shift. 7 new requests, 6 shipments on the road. Accident INC-01 on SEG-07 (Industrial Areas - SAIF Zone).",all requests and all shipments
+E02,09:15,new incident,"Accident INC-02 on SEG-15 (Al Dhaid - Khorfakkan), expected to clear at 11:30. Trucks on that segment lose 40 minutes.",planned trips and shipments that use SEG-15
+E03,09:40,new request,"New critical request REQ-108 from Mleiha Dairy Farms by WhatsApp: 5 t general goods, Al Sajaa Industrial to Hamriyah Port, by 11:30.",REQ-108
+E04,10:00,document received,Hazmat permit DOC-07 for REQ-104 (Corniche Pharma) received with status valid.,REQ-104

@@ -1,0 +1,6 @@
+{
+  "name": "saer-dashboard",
+  "private": true,
+  "type": "module",
+  "description": "SAER smart shipment simulator: static dashboard plus one Vercel function for the SilkRunner chat"
+}

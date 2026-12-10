@@ -1,0 +1,16 @@
+﻿truck_id,truck_type,capacity_t,carrier,current_hub,status
+TRK-01,flatbed,30,Sahm Logistics,HUB-IND,available
+TRK-02,flatbed,30,Rimal Transport,HUB-SAJ,available
+TRK-03,box truck,12,Bahr Freight,HUB-MUW,available
+TRK-04,box truck,12,Sahm Logistics,HUB-SAJ,available
+TRK-05,box truck,12,Najm Cargo,HUB-DHD,available
+TRK-06,tanker,24,Rimal Transport,HUB-HM,available
+TRK-07,tanker,24,Bahr Freight,HUB-IND,available
+TRK-08,reefer,18,Sahm Logistics,HUB-SAJ,on trip
+TRK-09,reefer,18,Najm Cargo,HUB-MLH,on trip
+TRK-10,container trailer,28,Bahr Freight,HUB-KFK,available
+TRK-11,container trailer,28,Rimal Transport,HUB-PK,available
+TRK-12,box truck,12,Rimal Transport,HUB-IND,on trip
+TRK-13,flatbed,30,Najm Cargo,HUB-DHD,on trip
+TRK-14,tanker,24,Sahm Logistics,HUB-SAIF,on trip
+TRK-15,container trailer,28,Bahr Freight,HUB-SAJ,on trip
